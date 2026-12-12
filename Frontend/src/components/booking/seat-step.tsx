@@ -5,13 +5,16 @@ import { useEffect, useMemo, useState } from "react";
 
 import Notice from "@/components/ui/notice";
 import Spinner from "@/components/ui/spinner";
-import { api, ApiError, loginUrl } from "@/lib/api/client";
+import { ApiError, loginUrl } from "@/lib/api/client";
 import { useBookingDraft, type BookingDraft, type SelectedSeat } from "@/lib/booking/draft";
-import { airportCode, formatMoney } from "@/lib/format";
+import { loadSeatMaps } from "@/lib/booking/seat-maps";
+import { airportCode } from "@/lib/format";
 import type { SeatMapsResponse } from "@/lib/types";
 
 import SeatMap, { type SeatPassenger } from "./seat-map";
 import StepGate from "./step-gate";
+
+export const SEAT_FORM_ID = "seat-form";
 
 type Load = { status: "loading" } | { status: "ready"; data: SeatMapsResponse } | { status: "error"; message: string };
 
@@ -39,7 +42,7 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
 
   useEffect(() => {
     let active = true;
-    api<SeatMapsResponse>(`/offers/${offerId}/seat-maps`)
+    loadSeatMaps(offerId)
       .then((data) => active && setLoad({ status: "ready", data }))
       .catch((error: unknown) => {
         if (!active) return;
@@ -72,8 +75,9 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
   }
 
   const header = (
-    <div className="grid gap-2">
-      <h1 className="page-title">Choose seats</h1>
+    // Nudged up and a size down from the standard page title.
+    <div className="-mt-4 grid gap-1.5 sm:-mt-6">
+      <h1 className="font-sporting text-[26px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[32px]">Choose seats</h1>
       <p className="text-slate">Optional. Skip this and the airline assigns seats at check-in.</p>
     </div>
   );
@@ -102,11 +106,7 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
             {offer.airline.name} assigns seats at check-in for this fare.
           </Notice>
         )}
-        <div className="flex justify-end">
-          <button type="button" className="btn btn-primary" onClick={() => finish(true)}>
-            Continue to review
-          </button>
-        </div>
+        <form id={SEAT_FORM_ID} hidden onSubmit={(event) => { event.preventDefault(); finish(true); }} />
       </div>
     );
   }
@@ -150,8 +150,8 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
             return (
               <label
                 key={passenger.id}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-forest ${
-                  activePassenger === passenger.id ? "border-forest bg-ok-soft" : "border-line bg-paper hover:bg-mist"
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-brown ${
+                  activePassenger === passenger.id ? "border-brown bg-ok-soft" : "border-line bg-paper hover:bg-mist"
                 }`}
               >
                 <input
@@ -163,14 +163,7 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
                 />
                 <span className="truncate font-semibold">{passenger.label}</span>
                 <span className="shrink-0 text-xs text-slate">
-                  {seat ? (
-                    <>
-                      <span className="font-bold text-forest">{seat.designator}</span>{" "}
-                      {Number(seat.amount) ? formatMoney(seat.amount, seat.currency) : "free"}
-                    </>
-                  ) : (
-                    "No seat"
-                  )}
+                  {seat ? <span className="font-bold text-brown">{seat.designator}</span> : "No seat"}
                 </span>
               </label>
             );
@@ -197,14 +190,8 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <button type="button" className="text-link cursor-pointer" onClick={() => finish(true)}>
-          Skip seat selection
-        </button>
-        <button type="button" className="btn btn-primary" onClick={() => finish(false)}>
-          Continue to review
-        </button>
-      </div>
+      {/* Submitted by "Continue to review" in the trip summary. Unpicked travellers get a seat at check-in. */}
+      <form id={SEAT_FORM_ID} hidden onSubmit={(event) => { event.preventDefault(); finish(false); }} />
     </div>
   );
 }

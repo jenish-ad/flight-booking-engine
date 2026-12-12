@@ -49,14 +49,14 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
                   <td className="max-w-80 truncate px-5 py-3.5 font-medium">{user.email}</td>
                   <td className="px-5 py-3.5">
                     {user.is_admin ? (
-                      <span className="rounded-full bg-forest px-2.5 py-1 text-xs font-semibold text-cream">Admin</span>
+                      <span className="rounded-full bg-brown px-2.5 py-1 text-xs font-semibold text-cream">Admin</span>
                     ) : (
                       <span className="text-slate">Customer</span>
                     )}
                   </td>
                   <td className="px-5 py-3.5 text-right tabular-nums">
                     {user.order_count ? (
-                      <a href={`/admin/orders?q=${encodeURIComponent(user.email)}`} className="font-semibold text-forest underline-offset-4 hover:underline">
+                      <a href={`/admin/orders?q=${encodeURIComponent(user.email)}`} className="font-semibold text-brown underline-offset-4 hover:underline">
                         {user.order_count}
                       </a>
                     ) : (

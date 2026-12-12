@@ -4,7 +4,7 @@ const tones = {
   info: "border-line bg-mist text-ink",
   warning: "border-[#e5cf9f] bg-warn-soft text-[#6b4a12]",
   error: "border-[#e3b8ac] bg-danger-soft text-danger",
-  success: "border-[#bcd2c4] bg-ok-soft text-forest-dark",
+  success: "border-[#bcd2c4] bg-ok-soft text-[#2f5a44]",
 };
 
 export default function Notice({

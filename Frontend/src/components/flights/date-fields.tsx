@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 function localDate() {
   const today = new Date();
@@ -11,21 +11,47 @@ function localDate() {
 
 const subscribe = () => () => {};
 
-export default function DateFields({
-  defaultValue = "",
-  className = "search-field",
-  inputClassName = "search-input",
+// A date cell in the search form. Never allows a day before today, nor
+// before `min` when given (the return date can't precede the departure).
+export default function DateField({
+  label,
+  name,
+  icon,
+  value,
+  onChange,
+  min,
+  disabled = false,
+  onDisabledClick,
 }: {
-  defaultValue?: string;
-  className?: string;
-  inputClassName?: string;
+  label: string;
+  name: string;
+  icon?: ReactNode;
+  value: string;
+  onChange: (value: string) => void;
+  min?: string;
+  disabled?: boolean;
+  // Clicking the greyed-out cell (e.g. Return on a one-way trip) calls this.
+  onDisabledClick?: () => void;
 }) {
   const today = useSyncExternalStore(subscribe, localDate, () => undefined);
+  const floor = min && today && min > today ? min : (min ?? today);
 
   return (
-    <label className={className}>
-      Depart
-      <input className={inputClassName} type="date" name="departure" required min={today} defaultValue={defaultValue} />
+    <label className={`search-field ${disabled ? "cursor-pointer opacity-45" : ""}`} onClick={disabled ? onDisabledClick : undefined}>
+      {icon}
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span>{label}</span>
+        <input
+          className={`search-input ${disabled ? "pointer-events-none" : ""}`}
+          type="date"
+          name={name}
+          required={!disabled}
+          disabled={disabled}
+          min={floor}
+          value={disabled ? "" : value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </span>
     </label>
   );
 }

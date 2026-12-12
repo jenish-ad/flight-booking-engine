@@ -1,5 +1,5 @@
 const styles: Record<string, string> = {
-  confirmed: "bg-ok-soft text-forest-dark",
+  confirmed: "bg-ok-soft text-brown-dark",
   cancelled: "bg-danger-soft text-danger",
 };
 

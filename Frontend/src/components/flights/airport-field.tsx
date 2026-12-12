@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import type { Place, PlaceSearchResponse } from "@/lib/types";
 
@@ -33,6 +33,14 @@ function toOptions(places: Place[]): Option[] {
 
 const CODE = /^[A-Za-z]{3}$/;
 
+// What the field shows and the airport code it submits.
+export interface AirportValue {
+  text: string;
+  code: string;
+}
+
+export const airportValue = (code = ""): AirportValue => ({ text: code, code: code.toUpperCase() });
+
 export default function AirportField({
   label,
   name,
@@ -40,6 +48,9 @@ export default function AirportField({
   className = "search-field",
   inputClassName = "search-input",
   dropUp = false,
+  icon,
+  value,
+  onValueChange,
 }: {
   label: string;
   name: string;
@@ -47,11 +58,19 @@ export default function AirportField({
   className?: string;
   inputClassName?: string;
   dropUp?: boolean;
+  icon?: ReactNode;
+  // Pass value and onValueChange to control the field (e.g. to swap From and To).
+  value?: AirportValue;
+  onValueChange?: (value: AirportValue) => void;
 }) {
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState(defaultCode);
-  const [code, setCode] = useState(defaultCode.toUpperCase());
+  const [own, setOwn] = useState(() => airportValue(defaultCode));
+  const { text, code } = value ?? own;
+  const update = (next: AirportValue) => {
+    if (!value) setOwn(next);
+    onValueChange?.(next);
+  };
   const [options, setOptions] = useState<Option[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -86,15 +105,13 @@ export default function AirportField({
   }, [code]);
 
   function choose(option: Option) {
-    setText(`${option.title.replace(" (all airports)", "")} (${option.code})`);
-    setCode(option.code);
+    update({ text: `${option.title.replace(" (all airports)", "")} (${option.code})`, code: option.code });
     setOpen(false);
   }
 
   function onChange(value: string) {
-    setText(value);
+    update({ text: value, code: CODE.test(value.trim()) ? value.trim().toUpperCase() : "" });
     setOpen(true);
-    setCode(CODE.test(value.trim()) ? value.trim().toUpperCase() : "");
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -115,7 +132,9 @@ export default function AirportField({
 
   return (
     <label className={`${className} relative`}>
-      {label}
+      {icon}
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span>{label}</span>
       <input
         ref={input}
         className={inputClassName}
@@ -133,12 +152,13 @@ export default function AirportField({
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKeyDown}
       />
+      </span>
       <input type="hidden" name={name} value={code} />
       {showList && (
         <ul
           id={listId}
           role="listbox"
-          className={`absolute left-0 z-30 grid ${dropUp ? "bottom-full mb-1" : "top-full mt-1"} max-h-80 w-[max(100%,320px)] overflow-y-auto rounded-xl border border-line bg-paper p-1.5 text-left shadow-[0_18px_40px_-20px_#243b4973]`}
+          className={`absolute left-0 z-30 grid ${dropUp ? "bottom-full mb-1" : "top-full mt-1"} max-h-80 w-[max(100%,320px)] overflow-y-auto rounded-xl border border-line bg-paper p-1.5 text-left shadow-[0_18px_40px_-20px_#2b180c73]`}
         >
           {loading && !options.length && <li className="px-3 py-2.5 text-sm font-normal text-slate">Searching…</li>}
           {options.map((option, index) => (
@@ -158,7 +178,7 @@ export default function AirportField({
                 <span className="truncate text-sm font-semibold text-ink">{option.title}</span>
                 {option.detail && <span className="truncate text-xs font-normal text-slate">{option.detail}</span>}
               </span>
-              <span className="shrink-0 rounded-md bg-cream px-2 py-1 text-xs font-bold tracking-wide text-forest">{option.code}</span>
+              <span className="shrink-0 rounded-md bg-cream px-2 py-1 text-xs font-bold tracking-wide text-brown">{option.code}</span>
             </li>
           ))}
         </ul>

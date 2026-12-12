@@ -42,7 +42,7 @@ export default async function AdminOverview() {
       </dl>
 
       <section className="grid gap-3">
-        <h2 className="font-serif text-2xl">Value of confirmed bookings</h2>
+        <h2 className="font-sporting text-2xl">Value of confirmed bookings</h2>
         {stats.booked_value.length ? (
           <ul className="flex flex-wrap gap-3">
             {stats.booked_value.map((entry) => (
@@ -58,7 +58,7 @@ export default async function AdminOverview() {
 
       <section className="grid gap-3">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-2xl">Latest orders</h2>
+          <h2 className="font-sporting text-2xl">Latest orders</h2>
           <Link href="/admin/orders" className="text-link">All orders</Link>
         </div>
         {recent.orders.length ? (

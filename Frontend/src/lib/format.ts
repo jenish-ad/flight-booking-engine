@@ -175,3 +175,13 @@ export function cabinLabel(value: string) {
 export function airportCode(airport: { iata_code: string | null }) {
   return airport.iata_code ?? "—";
 }
+
+// "2 adults, 1 child" from an offer's passengers: children carry an age, adults don't.
+// Offers mark children by age; booked orders mark them by type ("child", "infant_without_seat").
+export function travellersLabel(passengers: { age?: number | null; type?: string | null }[]) {
+  const children = passengers.filter((passenger) => passenger.age != null || (passenger.type != null && passenger.type !== "adult")).length;
+  const adults = passengers.length - children;
+  const parts = [`${adults} ${adults === 1 ? "adult" : "adults"}`];
+  if (children) parts.push(`${children} ${children === 1 ? "child" : "children"}`);
+  return parts.join(", ");
+}

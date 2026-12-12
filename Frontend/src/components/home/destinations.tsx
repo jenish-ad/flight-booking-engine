@@ -11,8 +11,8 @@ export default function Destinations() {
       <div className={`${fadeEdges} bg-[repeating-linear-gradient(135deg,transparent_0_62px,#405f4f38_62px_63px,transparent_63px_69px,#405f4f20_69px_70px,transparent_70px_128px)]`} aria-hidden="true" />
       <div className={`${fadeEdges} bg-[radial-gradient(ellipse_at_8%_30%,#d9c5a650,transparent_48%),radial-gradient(ellipse_at_92%_75%,#a6bfae55,transparent_50%)]`} aria-hidden="true" />
 
-      <p className="text-xs font-semibold text-sage uppercase">Destinations</p>
-      <h2 className="mt-2.5 mb-7.5 font-serif text-[42px] leading-[1.1]">Find flights by destination.</h2>
+      <p className="text-xs font-semibold text-tan uppercase">Destinations</p>
+      <h2 className="mt-2.5 mb-7.5 font-sporting text-[42px] leading-[1.1]">Find flights by destination.</h2>
 
       <div className="grid gap-5.5 sm:grid-cols-2 lg:grid-cols-4">
         {destinations.map((destination, index) => (
@@ -27,7 +27,7 @@ type DestinationCardProps = (typeof destinations)[number] & { number: number };
 
 function DestinationCard({ number, city, country, mood, detail, colors }: DestinationCardProps) {
   return (
-    <article className="group overflow-clip rounded-[20px] border border-ink/6 bg-white shadow-[0_8px_28px_#243b4908] transition-[transform,box-shadow] duration-350 ease-in-out focus-within:shadow-[0_20px_40px_#243b491c] hover:shadow-[0_20px_40px_#243b491c] motion-safe:focus-within:-translate-y-1.75 motion-safe:hover:-translate-y-1.75 motion-reduce:transition-none">
+    <article className="group overflow-clip rounded-[20px] border border-ink/6 bg-white shadow-[0_8px_28px_#2b180c08] transition-[transform,box-shadow] duration-350 ease-in-out focus-within:shadow-[0_20px_40px_#2b180c1c] hover:shadow-[0_20px_40px_#2b180c1c] motion-safe:focus-within:-translate-y-1.75 motion-safe:hover:-translate-y-1.75 motion-reduce:transition-none">
       <div className={`relative h-45 overflow-hidden ${colors}`} aria-hidden="true">
         <span className="absolute top-4.5 left-4.5 text-[11px] font-medium tabular-nums">{String(number).padStart(2, "0")}</span>
         <svg className="size-full transition-transform duration-650 ease-out-expo motion-safe:group-hover:scale-[1.06] motion-reduce:transition-none" viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice">
@@ -39,7 +39,7 @@ function DestinationCard({ number, city, country, mood, detail, colors }: Destin
       </div>
       <div className="p-5.5">
         <p className="text-[9px] font-semibold text-[#65716d] uppercase">{country}</p>
-        <h3 className="my-3 font-serif text-[34px] leading-[1.1]">{city}</h3>
+        <h3 className="my-3 font-sporting text-[34px] leading-[1.1]">{city}</h3>
         <p className="min-h-16 text-sm leading-[1.6] text-slate">{detail}</p>
         <a className="text-link" href="#search">
           Find flights <span aria-hidden="true">&#8599;</span>

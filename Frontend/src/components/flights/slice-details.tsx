@@ -11,7 +11,7 @@ export default function SliceDetails({ slice }: { slice: FlightSlice }) {
         return (
           <li key={segment.id} className="grid gap-0">
             <div className="grid grid-cols-[14px_1fr] gap-x-4">
-              <span className="mt-1.5 size-3.5 rounded-full border-2 border-forest bg-paper" aria-hidden="true" />
+              <span className="mt-1.5 size-3.5 rounded-full border-2 border-brown bg-paper" aria-hidden="true" />
               <p className="text-sm">
                 <span className="font-semibold tabular-nums">{wallTime(segment.departing_at)}</span>{" "}
                 <span className="text-slate">{wallDate(segment.departing_at)}</span>
@@ -30,7 +30,7 @@ export default function SliceDetails({ slice }: { slice: FlightSlice }) {
                 {operatedBy && <span className="block">Operated by {operatedBy}</span>}
               </p>
 
-              <span className="mt-1.5 size-3.5 rounded-full bg-forest" aria-hidden="true" />
+              <span className="mt-1.5 size-3.5 rounded-full bg-brown" aria-hidden="true" />
               <p className="text-sm">
                 <span className="font-semibold tabular-nums">{wallTime(segment.arriving_at)}</span>{" "}
                 <span className="text-slate">{wallDate(segment.arriving_at)}</span>

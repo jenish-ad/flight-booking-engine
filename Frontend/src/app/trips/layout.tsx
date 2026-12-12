@@ -1,12 +1,10 @@
-import Footer from "@/components/layout/footer";
-import SiteHeader from "@/components/layout/site-header";
+import Navbar from "@/components/layout/navbar";
 
 export default function TripsLayout({ children }: LayoutProps<"/trips">) {
   return (
     <>
-      <SiteHeader />
+      <Navbar />
       <main className="page grid content-start gap-8">{children}</main>
-      <Footer />
     </>
   );
 }

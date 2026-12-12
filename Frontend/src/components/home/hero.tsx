@@ -1,56 +1,61 @@
 import Image from "next/image";
-import planeImage from "../../../public/images/plane.png";
-import heroBackground from "../../../public/images/hero-sky.png";
-import FlightSearchForm from "../flights/flight-search-form";
+
+import heroSky from "../../../public/images/hero-wing.png";
+
+// Phones and tablets: sized so the longest line ("Every route") nearly fills the width.
+const headline = "font-sporting text-[min(11.5vw,5.75rem)] lg:text-[clamp(3rem,6.65vw,8rem)] leading-[0.9] font-bold tracking-[-0.025em]";
 
 export default function Hero() {
   return (
-    <section className="relative isolate flow-root min-h-245 overflow-clip [--plane-frame-size:clamp(230px,32vw,480px)] sm:min-h-225 md:min-h-195">
-      <div className="absolute inset-0 -z-2 overflow-hidden" aria-hidden="true">
-        <Image
-          src={heroBackground}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
+    <section className="relative isolate flex min-h-svh flex-col overflow-clip bg-[#efe3d6] px-[5%] pt-32 pb-10 text-[#1b1613] lg:block lg:h-svh lg:min-h-180 lg:p-0">
+      {/* Sunrise over the clouds from a plane window, shown as is */}
+      <Image
+        src={heroSky}
+        alt=""
+        fill
+        sizes="100vw"
+        loading="eager"
+        fetchPriority="high"
+        placeholder="blur"
+        className="-z-1 object-cover object-[70%_50%] lg:object-center"
+      />
+      {/* Washes the clouds and wing out toward white so the lower type reads clean */}
+      <div className="absolute inset-0 -z-1 bg-[linear-gradient(180deg,#fbf6f000_38%,#fbf6f08c_62%,#fbf6f0d9_85%,#fbf6f0f2_100%)]" aria-hidden="true" />
+
+      <h1 data-motion="heading" className={`${headline} lg:absolute lg:top-[24.5%] lg:left-[4.2%]`}>
+        Every route
+        <br />
+        starts here
+      </h1>
+
+      {/* Slide position marker, 01 of 04 */}
+      <div className="absolute top-[25.5%] right-[4%] hidden flex-col items-center gap-2.5 text-[15px] tabular-nums lg:flex" aria-hidden="true">
+        01
+        <span className="flex flex-col gap-1.5">
+          <span className="h-7 w-0.5 bg-[#1b1613]" />
+          <span className="h-7 w-0.5 bg-[#1b1613]" />
+          <span className="h-7 w-0.5 bg-[#1b1613]/30" />
+          <span className="h-7 w-0.5 bg-[#1b1613]/30" />
+        </span>
+        04
       </div>
-      <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_at_78%_18%,#ffe3b066,transparent_55%),linear-gradient(90deg,#fffbf57a,#fffbf51f_55%,transparent_80%)]" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-3 h-[clamp(260px,30vw,400px)] bg-[linear-gradient(to_bottom,#faf9f600_0%,#faf9f60a_12%,#faf9f62b_28%,#faf9f661_44%,#faf9f6a6_60%,#faf9f6db_76%,#faf9f6f5_90%,#faf9f6_100%)]" aria-hidden="true" />
 
-      <div data-motion="light" className="pointer-events-none absolute inset-0 z-2 bg-[radial-gradient(ellipse_at_70%_25%,#fff4dba6,transparent_65%)] opacity-0" aria-hidden="true" />
-      <svg className="pointer-events-none absolute inset-0 z-1 size-full" viewBox="0 0 1440 780" preserveAspectRatio="none" aria-hidden="true">
-        <path data-motion="journey" className="fill-none stroke-[#fff8e9] stroke-[1.5] [stroke-dasharray:1] [stroke-dashoffset:0]" d="M -120 590 C 180 800, 930 720, 1190 -150" pathLength="1" />
-      </svg>
+      <p className={`${headline} mt-auto pt-16 text-right lg:absolute lg:right-[3.7%] lg:bottom-[12%] lg:mt-0 lg:pt-0`}>
+        Compare
+        <br />
+        and book
+      </p>
 
-      <div data-motion="flight" className="pointer-events-none absolute top-[calc(105px+var(--plane-frame-size)/2)] left-[calc(90%-var(--plane-frame-size)/2)] z-5 w-[calc(var(--plane-frame-size)*1.12)] origin-center opacity-0 transform-[translate3d(-50%,-50%,0)] will-change-[transform,translate,opacity] motion-reduce:hidden" aria-hidden="true">
-        <div data-motion="pitch" className="relative -rotate-6">
-          <span className="pointer-events-none absolute inset-x-[4%] top-[12%] bottom-0 rounded-full bg-[radial-gradient(ellipse,#fff1cf70,#f8dbab20_45%,transparent_70%)]" />
-          <span data-motion="trail-inner" className="pointer-events-none absolute top-[53%] right-[48%] h-[1.4%] min-h-0.5 w-[120%] origin-right -rotate-24 rounded-full bg-[linear-gradient(to_left,transparent_0_5%,#ffffffd9_14%,#ffffff66_55%,transparent)] opacity-0 blur-[1px] scale-[0_1]" />
-          <span data-motion="trail-outer" className="pointer-events-none absolute top-[64%] right-[26%] h-[1.4%] min-h-0.5 w-[120%] origin-right -rotate-24 rounded-full bg-[linear-gradient(to_left,transparent_0_5%,#ffffffd9_14%,#ffffff66_55%,transparent)] opacity-0 blur-[1px] scale-[0_1]" />
-          <Image
-            data-motion="plane"
-            src={planeImage}
-            alt=""
-            sizes="(max-width: 718px) 258px, (max-width: 1500px) 36vw, 538px"
-            priority
-            className="relative block h-auto w-full filter-[saturate(0.65)_sepia(0.16)_contrast(0.96)_brightness(1.04)]"
-          />
-          <span data-motion="glint" className="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,#fff4dccc_50%,transparent_60%)] bg-size-[300%_100%] bg-position-[100%_0] bg-no-repeat opacity-0 mix-blend-screen [mask:url('/images/plane.png')_center/100%_100%_no-repeat]" />
-        </div>
-      </div>
-      <div data-motion="mist" className="pointer-events-none absolute -inset-x-1/2 top-1/4 bottom-[-20%] z-2 bg-[radial-gradient(ellipse_at_70%_65%,#ffffffa6,transparent_35%),radial-gradient(ellipse_at_30%_85%,#fff7e680,transparent_40%)] opacity-0 motion-reduce:hidden" aria-hidden="true" />
-
-      <div className="relative z-3 mx-auto mt-41.25 w-[88%] max-w-350 text-center sm:mt-40 md:mt-46.25">
-        <p data-motion="eyebrow" className="text-[11px] font-semibold text-[#2b3a4f] uppercase">Simple flight booking</p>
-        <h1 data-motion="heading" className="mt-5.5 mb-5 font-serif text-[38px] leading-[1.04] sm:text-[56px] md:text-[72px] xl:text-[92px]">Find your next flight.</h1>
-        <p data-motion="subtitle" className="text-[15px] leading-[1.6] text-[#2b3a4f] sm:text-lg">
-          Choose your route and dates. Search flights and book in one place.
+      <div data-motion="subtitle" className="relative z-1 mt-10 max-w-108 lg:absolute lg:bottom-[6.5%] lg:left-[4.4%] lg:mt-0">
+        <h2 className="mb-6 font-sporting text-[26px] leading-[1.12] font-bold tracking-[-0.01em] lg:text-[28px]">
+          From search
+          <br />
+          to seat
+        </h2>
+        <p className="font-sporting text-[15px] leading-[1.6] text-[#1b1613]/90">
+          Choose your route and dates, compare flights and fares, pick your seats and book, all without leaving Voyage.
         </p>
       </div>
-
-      <FlightSearchForm />
     </section>
   );
 }

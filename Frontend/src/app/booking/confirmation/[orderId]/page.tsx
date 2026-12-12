@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import Footer from "@/components/layout/footer";
-import SiteHeader from "@/components/layout/site-header";
+import Navbar from "@/components/layout/navbar";
 import OrderError from "@/components/trips/order-error";
+import OrderSummary from "@/components/trips/order-summary";
 import Ticket from "@/components/trips/ticket";
 import { backend } from "@/lib/api/server";
 import type { OrderResponse } from "@/lib/types";
@@ -22,31 +22,38 @@ export default async function ConfirmationPage({ params }: PageProps<"/booking/c
 
   return (
     <>
-      <SiteHeader />
-      <main className="page mx-auto grid max-w-3xl content-start gap-8">
+      <Navbar transparent />
+      {/* Manrope for the heading and buttons; the ticket and summary rows use the serif face */}
+      <main className="page mx-auto grid max-w-7xl content-start gap-8 font-nav">
         {order ? (
           <>
-            <div className="grid gap-2">
-              <h1 className="page-title">You&apos;re booked</h1>
-              <p className="text-slate">
-                The airline has confirmed your seats. Keep the booking reference handy for check-in.
-              </p>
-            </div>
-            <Ticket order={order} />
-            <div className="flex flex-wrap gap-3">
-              <Link href={`/trips/${order.id}`} className="btn btn-primary">
-                Manage this trip
-              </Link>
-              <Link href="/#search" className="btn btn-secondary">
-                Book another flight
-              </Link>
+            <h1 className="-mt-4 font-sporting text-[26px] leading-[1.05] font-bold tracking-[-0.07em] sm:-mt-6 sm:text-[32px]">
+              Ticket booked
+            </h1>
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+              <Ticket order={order} />
+              {/* The summary with the next steps stacked under it */}
+              <div className="grid gap-3">
+                <OrderSummary order={order} />
+                <Link
+                  href={`/trips/${order.id}`}
+                  className="inline-flex h-12 items-center justify-center rounded-md bg-brown px-8 text-[15px] font-semibold text-cream transition-colors hover:bg-brown-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
+                >
+                  Manage this trip
+                </Link>
+                <Link
+                  href="/flights"
+                  className="inline-flex h-12 items-center justify-center rounded-md border border-brown/70 bg-[#fcf8f5]/60 px-8 text-[15px] font-semibold text-ink backdrop-blur-sm transition-colors hover:bg-[#fcf8f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
+                >
+                  Book another flight
+                </Link>
+              </div>
             </div>
           </>
         ) : (
           <OrderError error={failure} path={`/booking/confirmation/${orderId}`} />
         )}
       </main>
-      <Footer />
     </>
   );
 }

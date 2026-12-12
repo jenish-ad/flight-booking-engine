@@ -1,49 +1,56 @@
-import Logo from "./logo";
-import NavAccountLink from "./nav-account-link";
+import Link from "next/link";
+
+import BookFlightLink from "./book-flight-link";
+import NavAccount from "./nav-account";
+import { navLinkClass } from "./nav-styles";
 
 const links = [
-  { href: "#search", label: "Flights" },
-  { href: "#destinations", label: "Destinations" },
-  { href: "#about", label: "Why Voyage" },
+  { href: "/flights", label: "Flights" },
+  { href: "/explore", label: "Explore" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/about", label: "About us" },
 ];
 
-const linkClass =
-  "relative py-1.5 text-[11px] font-medium text-[#4a5668] transition-colors duration-250 after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-350 after:ease-out-expo hover:text-forest hover:after:origin-left hover:after:scale-x-100 focus-visible:text-forest focus-visible:after:origin-left focus-visible:after:scale-x-100 sm:text-sm motion-reduce:transition-none motion-reduce:after:transition-none";
-
-const panel =
-  "rounded-xl border border-white/80 bg-[linear-gradient(180deg,#fffdf8f5,#fbf7eff0)] shadow-[inset_0_1px_0_#fff,inset_0_-1px_0_#e9e1d180,0_1px_2px_#243b4910,0_14px_34px_-20px_#243b4959] backdrop-blur-lg";
-
-export default function Navbar() {
+// The site navbar on every page: dark type, links on the right next to the
+// account menu and a solid "Book a flight" button. `overlay` lays it
+// transparently over the home hero photo; `transparent` (pages on the photo
+// background: /flights, booking) sticks to the top and stays fully clear;
+// otherwise it sticks to the top on the blush page ground.
+export default function Navbar({ overlay = false, transparent = false }: { overlay?: boolean; transparent?: boolean }) {
+  const position = overlay
+    ? "absolute inset-x-0 top-0"
+    : transparent
+      ? "sticky top-0"
+      : "sticky top-0 bg-blush/90 backdrop-blur-md";
   return (
-    <nav data-motion="nav" className="fixed inset-x-0 top-4 z-50 mx-auto flex w-[95%] items-stretch">
-      <div className={`${panel} flex min-w-0 flex-1 items-center justify-between gap-3 px-5 py-2.5 sm:py-2.75 sm:pr-8 sm:pl-6`}>
-        <Logo />
-        <div className="flex flex-wrap justify-end gap-x-3 sm:gap-x-8">
+    <header
+      data-motion="nav"
+      className={`${position} z-50 px-[5%] text-[#1b1613] lg:pr-[8.2%] lg:pl-[5.1%]`}
+    >
+      <nav className="flex h-14 items-center gap-6 lg:h-16">
+        <Link
+          href="/"
+          className="rounded-sm font-serif text-[24px] leading-none font-semibold tracking-[-0.02em] after:text-[#e8742a] after:content-['.'] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1b1613] lg:text-[28px]"
+        >
+          Voyage
+        </Link>
+
+        <ul className="ml-auto hidden items-center gap-7 md:flex xl:gap-8">
           {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={linkClass}
-            >
-              {link.label}
-            </a>
+            <li key={link.label}>
+              <Link href={link.href} className={navLinkClass}>
+                {link.label}
+              </Link>
+            </li>
           ))}
-          <NavAccountLink className={linkClass} />
+        </ul>
+
+        <div className="ml-auto flex items-center gap-5 md:ml-4 xl:ml-6">
+          <NavAccount />
+
+          <BookFlightLink />
         </div>
-      </div>
-
-      <span className="relative z-1 -mx-2 hidden w-5.5 flex-col justify-center gap-1.25 *:h-0.75 *:rounded-xs *:bg-forest-dark sm:flex" aria-hidden="true">
-        <span />
-        <span className="opacity-75" />
-        <span />
-      </span>
-
-      <a href="#search" className={`${panel} group hidden items-center gap-3 pr-2 pl-6 text-sm font-semibold whitespace-nowrap text-forest transition-colors duration-250 hover:bg-mist sm:flex motion-reduce:transition-none`}>
-        Book a flight
-        <span className="grid size-8 place-items-center rounded-full bg-forest text-cream transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:-rotate-45 group-hover:bg-forest-dark motion-reduce:transition-none" aria-hidden="true">
-          &rarr;
-        </span>
-      </a>
-    </nav>
+      </nav>
+    </header>
   );
 }

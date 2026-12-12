@@ -77,10 +77,10 @@ export default function SeatMap({ seatMap, passengers, activePassengerId, select
       const taken = !service && !mine;
       const paid = service && Number(service.total_amount) > 0;
 
-      let tone = "border-forest/35 bg-paper text-forest hover:border-forest hover:bg-ok-soft";
+      let tone = "border-brown/35 bg-paper text-brown hover:border-brown hover:bg-ok-soft";
       if (paid) tone = "border-clay/60 bg-paper text-clay hover:border-clay hover:bg-warn-soft";
-      if (heldBy && !mine) tone = "border-sage bg-sage text-cream";
-      if (mine) tone = "border-forest bg-forest text-cream shadow-[0_4px_10px_-4px_#203b35]";
+      if (heldBy && !mine) tone = "border-tan bg-tan text-cream";
+      if (mine) tone = "border-brown bg-brown text-cream shadow-[0_4px_10px_-4px_#3f2312]";
       if (taken && !heldBy) tone = "border-line bg-[repeating-linear-gradient(135deg,#ece6d8_0_3px,#f6f2e8_3px_7px)] text-transparent";
 
       const status = mine
@@ -222,16 +222,16 @@ export default function SeatMap({ seatMap, passengers, activePassengerId, select
 
       <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-slate">
         <li className="flex items-center gap-2">
-          <span className="size-4 rounded-t-md rounded-b-sm border-[1.5px] border-forest/35 bg-paper" /> Free
+          <span className="size-4 rounded-t-md rounded-b-sm border-[1.5px] border-brown/35 bg-paper" /> Free
         </li>
         <li className="flex items-center gap-2">
           <span className="size-4 rounded-t-md rounded-b-sm border-[1.5px] border-clay/60 bg-paper" /> Extra charge
         </li>
         <li className="flex items-center gap-2">
-          <span className="size-4 rounded-t-md rounded-b-sm bg-forest" /> {active?.label ?? "Selected"}
+          <span className="size-4 rounded-t-md rounded-b-sm bg-brown" /> {active?.label ?? "Selected"}
         </li>
         <li className="flex items-center gap-2">
-          <span className="size-4 rounded-t-md rounded-b-sm bg-sage" /> Other traveller
+          <span className="size-4 rounded-t-md rounded-b-sm bg-tan" /> Other traveller
         </li>
         <li className="flex items-center gap-2">
           <span className="size-4 rounded-t-md rounded-b-sm border border-line bg-[repeating-linear-gradient(135deg,#ece6d8_0_2px,#f6f2e8_2px_5px)]" /> Unavailable

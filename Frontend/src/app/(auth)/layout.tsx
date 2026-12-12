@@ -3,7 +3,9 @@ import Logo from "@/components/layout/logo";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="grid flex-1 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <section className="relative hidden overflow-hidden bg-forest-dark p-12 text-cream md:grid md:content-between">
+      <section className="relative isolate hidden overflow-hidden bg-[#2b180c] p-12 text-cream md:grid md:content-between">
+        {/* Same warm glow as the home hero */}
+        <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_at_50%_45%,#c27c45_0%,#7a4522_30%,#3a1f0e_60%,#1a0e07_100%)]" aria-hidden="true" />
         <Logo tone="light" />
         <div className="max-w-sm rotate-[-4deg] rounded-2xl bg-paper text-ink shadow-[0_30px_60px_-30px_#000a]">
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 px-6 pt-6 pb-5">
@@ -33,7 +35,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </div>
-        <p className="max-w-xs font-serif text-2xl leading-snug text-cream/90">
+        <p className="max-w-xs font-display text-2xl leading-tight font-medium text-cream/90 [font-stretch:125%]">
           Your bookings, seats and cancellations in one place.
         </p>
       </section>

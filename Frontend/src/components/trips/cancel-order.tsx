@@ -58,9 +58,9 @@ export default function CancelOrder({ orderId }: { orderId: string }) {
   const expired = secondsLeft === 0;
 
   return (
-    <section className="panel grid gap-4 p-6">
+    <section className="box grid gap-4 p-6">
       <div className="grid gap-1">
-        <h2 className="font-serif text-2xl">Cancel this trip</h2>
+        <h2 className="font-sporting text-2xl">Cancel this trip</h2>
         <p className="text-sm text-slate">
           See what the airline will refund first. Nothing is cancelled until you confirm.
         </p>
@@ -91,9 +91,6 @@ export default function CancelOrder({ orderId }: { orderId: string }) {
                 {pending ? "Cancelling…" : "Cancel trip"}
               </button>
             )}
-            <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => setQuote(null)}>
-              Keep my booking
-            </button>
           </div>
         </div>
       ) : (

@@ -41,13 +41,13 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="page-title">My trips</h1>
-        <Link href="/#search" className="btn btn-primary">
+        <Link href="/flights" className="btn btn-primary">
           Book a flight
         </Link>
       </div>
 
       {list.orders.length === 0 ? (
-        <EmptyState title="No trips yet" action={<Link href="/#search" className="btn btn-primary">Search flights</Link>}>
+        <EmptyState title="No trips yet" action={<Link href="/flights" className="btn btn-primary">Search flights</Link>}>
           Flights you book appear here, with the booking reference and the option to cancel.
         </EmptyState>
       ) : (

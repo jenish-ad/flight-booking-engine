@@ -20,7 +20,7 @@ export default function AdminNav() {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap ${active ? "bg-forest text-cream" : "text-ink hover:bg-mist"}`}
+            className={`rounded-lg px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap ${active ? "bg-brown text-cream" : "text-ink hover:bg-mist"}`}
           >
             {link.label}
           </Link>

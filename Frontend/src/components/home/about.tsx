@@ -6,10 +6,10 @@ export default function About() {
     >
       <div>
         <p className="text-[11px] font-semibold uppercase">Why Voyage</p>
-        <h2 className="mt-4.5 font-serif text-[38px] leading-[1.08] sm:text-5xl">
+        <h2 className="mt-4.5 font-sporting text-[38px] leading-[1.08] sm:text-5xl">
           Flight booking.
           <br />
-          <em className="text-sage">Made simple.</em>
+          <em className="text-tan">Made simple.</em>
         </h2>
       </div>
       <div>

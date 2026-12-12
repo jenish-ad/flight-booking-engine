@@ -9,6 +9,8 @@ export interface Airport {
   name: string;
   iata_code: string | null;
   time_zone?: string | null;
+  city_name?: string | null;
+  iata_country_code?: string | null;
 }
 
 export interface FlightSegment {
@@ -35,6 +37,8 @@ export interface FlightSlice {
 export interface FlightPassenger {
   id: string;
   type?: string | null;
+  // Set for passengers searched by age (children); adults have a type instead.
+  age?: number | null;
 }
 
 export interface FlightOffer {
@@ -51,7 +55,11 @@ export interface FlightSearchRequest {
   origin: string;
   destination: string;
   departure_date: string;
+  // Set for a round trip.
+  return_date?: string;
   adults: number;
+  // One age per child (2–17).
+  child_ages?: number[];
   cabin_class: CabinClass;
 }
 
@@ -170,6 +178,8 @@ export interface OrderResponse {
   created_at: string;
   cancelled_at: string | null;
   slices: FlightSlice[];
+  // Types only ("adult", "child"); older responses may leave it out.
+  passengers?: FlightPassenger[];
 }
 
 export interface OrderCancellation {

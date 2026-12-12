@@ -55,7 +55,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
               {list.orders.map((order) => (
                 <tr key={order.id} className="hover:bg-mist">
                   <td className="px-5 py-3.5">
-                    <Link href={`/admin/orders/${order.id}`} className="font-semibold tracking-wide text-forest underline-offset-4 hover:underline">
+                    <Link href={`/admin/orders/${order.id}`} className="font-semibold tracking-wide text-brown underline-offset-4 hover:underline">
                       {order.booking_reference}
                     </Link>
                   </td>

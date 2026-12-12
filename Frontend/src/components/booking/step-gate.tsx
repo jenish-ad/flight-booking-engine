@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 
 import Spinner from "@/components/ui/spinner";
 import Notice from "@/components/ui/notice";
@@ -24,21 +25,9 @@ export default function StepGate({
 
   if (draft === undefined) return <Spinner label="Loading your booking" />;
 
-  if (!draft?.priced) {
-    return (
-      <Notice
-        tone="warning"
-        title="Confirm the fare first"
-        action={
-          <Link href={`/booking/${offerId}`} className="btn btn-secondary">
-            Go to step 1
-          </Link>
-        }
-      >
-        This booking hasn&apos;t been priced in this browser tab yet.
-      </Notice>
-    );
-  }
+  // No confirmed fare in this tab (opened in a new tab, or Back after booking,
+  // which clears the draft): there's nothing to continue, so return to search.
+  if (!draft?.priced) return <BackToSearch />;
 
   if (seconds === 0) {
     return (
@@ -46,7 +35,7 @@ export default function StepGate({
         tone="error"
         title="This fare has expired"
         action={
-          <Link href="/#search" className="btn btn-primary">
+          <Link href="/flights" className="btn btn-primary">
             Search again
           </Link>
         }
@@ -73,4 +62,12 @@ export default function StepGate({
   }
 
   return <>{children(draft)}</>;
+}
+
+function BackToSearch() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/flights");
+  }, [router]);
+  return <Spinner label="Taking you back to flight search…" />;
 }

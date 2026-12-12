@@ -1,134 +1,136 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
-import { sliceMinutes, toUtcMs } from "@/lib/format";
+import { sliceMinutes } from "@/lib/format";
 import type { FlightOffer } from "@/lib/types";
 
 import OfferCard from "./offer-card";
 
-type Sort = "price" | "duration" | "departure";
-type Stops = "any" | "direct" | "one";
+type Stops = "any" | "0" | "1";
+type Sort = "cheapest" | "priciest" | "fastest";
 
-const totalMinutes = (offer: FlightOffer) => offer.slices.reduce((sum, slice) => sum + sliceMinutes(slice), 0);
+const stopOptions: { value: Stops; label: string }[] = [
+  { value: "any", label: "Any number of stops" },
+  { value: "0", label: "Non-stop" },
+  { value: "1", label: "1 stop" },
+];
+
+const price = (offer: FlightOffer) => Number(offer.total_amount);
+// Time in the air plus layovers, over every slice of the trip.
+const travelMinutes = (offer: FlightOffer) => offer.slices.reduce((total, slice) => total + (sliceMinutes(slice) ?? 0), 0);
+
+const sortOptions: { value: Sort; label: string; compare: (a: FlightOffer, b: FlightOffer) => number }[] = [
+  { value: "cheapest", label: "Cheapest", compare: (a, b) => price(a) - price(b) },
+  { value: "priciest", label: "Most expensive", compare: (a, b) => price(b) - price(a) },
+  { value: "fastest", label: "Fastest", compare: (a, b) => travelMinutes(a) - travelMinutes(b) || price(a) - price(b) },
+];
+
+// "1 stop" means at most one stop on each slice, so a round trip can't hide a two-stop leg.
 const maxStops = (offer: FlightOffer) => Math.max(...offer.slices.map((slice) => slice.stops));
-const departs = (offer: FlightOffer) => toUtcMs(offer.slices[0].departing_at, offer.slices[0].origin.time_zone);
 
-const sorters: Record<Sort, (a: FlightOffer, b: FlightOffer) => number> = {
-  price: (a, b) => Number(a.total_amount) - Number(b.total_amount),
-  duration: (a, b) => totalMinutes(a) - totalMinutes(b),
-  departure: (a, b) => departs(a) - departs(b),
-};
+// Results with a filter sidebar.
+export default function OfferList({ offers }: { offers: FlightOffer[] }) {
+  const [stops, setStops] = useState<Stops>("any");
+  const [sort, setSort] = useState<Sort>("cheapest");
 
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
+  const visible = useMemo(() => {
+    const compare = sortOptions.find((option) => option.value === sort)!.compare;
+    return offers.filter((offer) => stops === "any" || maxStops(offer) === Number(stops)).sort(compare);
+  }, [offers, stops, sort]);
+
+  const reset = () => {
+    setStops("any");
+    setSort("cheapest");
+  };
+
   return (
-    <fieldset className="grid gap-1.5">
-      <legend className="mb-1.5 text-xs font-semibold text-slate">{label}</legend>
-      <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-paper p-1">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={`cursor-pointer rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-forest motion-reduce:transition-none ${
-              value === option.value ? "bg-forest text-cream" : "text-ink hover:bg-mist"
-            }`}
+    <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="grid rounded-md border border-[#efe1d8] bg-[#fbf1ec] px-5 pt-4 pb-2 shadow-[0_1px_2px_#6b3d1e0d]">
+        <div className="flex items-center justify-between border-b border-[#e6d6cc] pb-3.5">
+          <h2 className="font-sporting text-[22px] font-bold">Filters</h2>
+          <button
+            type="button"
+            onClick={reset}
+            className="flex cursor-pointer items-center gap-1.5 rounded-sm text-[14px] font-medium text-brown transition-colors hover:text-brown-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
           >
-            <input
-              type="radio"
-              className="sr-only"
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+              <path d="M20 4v7h-7" />
+            </svg>
+            Reset
+          </button>
+        </div>
+
+        <FilterGroup title="Stops">
+          {stopOptions.map((option) => (
+            <Radio key={option.value} name="stops" checked={stops === option.value} onChange={() => setStops(option.value)}>
+              {option.label}
+            </Radio>
+          ))}
+        </FilterGroup>
+
+        <FilterGroup title="Sort by">
+          {sortOptions.map((option) => (
+            <Radio key={option.value} name="sort" checked={sort === option.value} onChange={() => setSort(option.value)}>
+              {option.label}
+            </Radio>
+          ))}
+        </FilterGroup>
+      </aside>
+
+      <section className="grid gap-3" aria-label="Flights">
+        <p className="text-[14px] text-[#6f625a]" aria-live="polite">
+          {visible.length} {visible.length === 1 ? "flight" : "flights"} found
+        </p>
+        {visible.length ? (
+          <ul className="grid gap-3">
+            {visible.map((offer) => (
+              <OfferCard key={offer.id} offer={offer} />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-md border border-[#efe1d8] bg-[#fbf1ec] px-6 py-8 text-[15px] text-[#6f625a]">
+            No flights match these filters.{" "}
+            <button type="button" className="cursor-pointer font-medium text-brown underline underline-offset-4" onClick={reset}>
+              Reset filters
+            </button>
+          </p>
+        )}
+      </section>
+    </div>
   );
 }
 
-export default function OfferList({ offers }: { offers: FlightOffer[] }) {
-  const [sort, setSort] = useState<Sort>("price");
-  const [stops, setStops] = useState<Stops>("any");
-  const [airline, setAirline] = useState("all");
-
-  const airlines = useMemo(() => [...new Set(offers.map((offer) => offer.airline.name))].sort(), [offers]);
-  const cheapestId = useMemo(() => [...offers].sort(sorters.price)[0]?.id, [offers]);
-  const hasDirect = offers.some((offer) => maxStops(offer) === 0);
-
-  const visible = useMemo(
-    () =>
-      offers
-        .filter((offer) => stops === "any" || maxStops(offer) <= (stops === "direct" ? 0 : 1))
-        .filter((offer) => airline === "all" || offer.airline.name === airline)
-        .sort(sorters[sort]),
-    [offers, sort, stops, airline],
-  );
-
+// A collapsible section of the sidebar, open by default.
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-end gap-4">
-        <Segmented
-          label="Sort by"
-          value={sort}
-          onChange={setSort}
-          options={[
-            { value: "price", label: "Price" },
-            { value: "duration", label: "Duration" },
-            { value: "departure", label: "Departure" },
-          ]}
-        />
-        <Segmented
-          label="Stops"
-          value={stops}
-          onChange={setStops}
-          options={[
-            { value: "any", label: "Any" },
-            ...(hasDirect ? [{ value: "direct" as const, label: "Direct" }] : []),
-            { value: "one", label: "Up to 1" },
-          ]}
-        />
-        {airlines.length > 1 && (
-          <label className="grid gap-1.5 text-xs font-semibold text-slate">
-            Airline
-            <select className="field-input h-10.5 w-auto pr-8" value={airline} onChange={(event) => setAirline(event.target.value)}>
-              <option value="all">All airlines</option>
-              {airlines.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <p className="ml-auto text-sm text-slate" aria-live="polite">
-          {visible.length} of {offers.length} {offers.length === 1 ? "flight" : "flights"}
-        </p>
-      </div>
+    <details open className="group/filter border-[#e6d6cc] py-3 [&+&]:border-t">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-1 text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-brown [&::-webkit-details-marker]:hidden">
+        {title}
+        <svg viewBox="0 0 12 12" className="size-3 rotate-180 transition-transform duration-200 group-open/filter:rotate-0 motion-reduce:transition-none" aria-hidden="true">
+          <path d="m2 8 4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <fieldset className="grid gap-1.5 pt-2.5">
+        <legend className="sr-only">{title}</legend>
+        {children}
+      </fieldset>
+    </details>
+  );
+}
 
-      {visible.length ? (
-        <div className="grid gap-4">
-          {visible.map((offer) => (
-            <OfferCard key={offer.id} offer={offer} cheapest={offer.id === cheapestId && offers.length > 1} />
-          ))}
-        </div>
-      ) : (
-        <p className="panel px-6 py-8 text-sm text-slate">
-          No flights match these filters.{" "}
-          <button type="button" className="text-link cursor-pointer underline" onClick={() => { setStops("any"); setAirline("all"); }}>
-            Clear filters
-          </button>
-        </p>
-      )}
-    </div>
+function Radio({ name, checked, onChange, children }: { name: string; checked: boolean; onChange: () => void; children: ReactNode }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 py-1 text-[14px]">
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border border-[#d9c6ba] bg-white transition-colors checked:border-brown checked:bg-brown hover:border-brown/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
+      />
+      {children}
+    </label>
   );
 }

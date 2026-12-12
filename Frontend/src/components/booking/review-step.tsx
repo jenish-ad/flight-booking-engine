@@ -2,29 +2,44 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import SliceSummary from "@/components/flights/slice-summary";
+import { FlightCard } from "@/components/flights/offer-card";
 import Notice from "@/components/ui/notice";
 import { api, ApiError, loginUrl } from "@/lib/api/client";
 import { clearDraft, seatsTotal, selectedSeatList, useBookingDraft, type BookingDraft } from "@/lib/booking/draft";
-import { addMoney, airportCode, calendarDate, formatMoney } from "@/lib/format";
+import { useSeatAvailability } from "@/lib/booking/seat-maps";
+import { addMoney, airportCode, calendarDate, formatMoney, travellersLabel } from "@/lib/format";
 import type { CreateOrderRequest, OrderResponse } from "@/lib/types";
 
 import { passengerLabels } from "./seat-step";
 import StepGate from "./step-gate";
+
+// The same soft card as the flight results.
+const card = "rounded-md border border-[#efe1d8] bg-[#fbf1ec] shadow-[0_1px_2px_#6b3d1e0d]";
 
 function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
   const router = useRouter();
   const [error, setError] = useState<{ message: string; seats: boolean } | null>(null);
   const [booking, setBooking] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const booked = useRef(false);
+
+  // The booking is done: forget its draft when we navigate away to the confirmation.
+  useEffect(
+    () => () => {
+      if (booked.current) clearDraft(offerId);
+    },
+    [offerId],
+  );
   const priced = draft.priced!;
   const offer = priced.offer;
   const labels = passengerLabels(draft);
   const seats = selectedSeatList(draft);
   const segments = offer.slices.flatMap((slice) => slice.segments);
   const total = addMoney(offer.total_amount, seatsTotal(draft));
+  // No seat map from the airline: there's nothing to change, so hide the link.
+  const seatAvailability = useSeatAvailability(offerId);
 
   async function book() {
     setBooking(true);
@@ -39,7 +54,10 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
     };
     try {
       const created = await api<OrderResponse>("/orders", { method: "POST", json: order });
-      clearDraft(offerId);
+      // Leave first and clear the draft once this page has closed (see the
+      // effect below). Clearing now would re-render this page with no fare and
+      // flash "Confirm the fare first" before the confirmation page loads.
+      booked.current = true;
       router.replace(`/booking/confirmation/${created.id}`);
     } catch (caught) {
       setBooking(false);
@@ -54,49 +72,45 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-2">
-        <h1 className="page-title">Review and book</h1>
-        <p className="text-slate">Check every detail. Names can&apos;t be changed after booking.</p>
-      </div>
+      <h1 className="sr-only">Review and book</h1>
 
-      <section className="panel grid gap-5 p-5 sm:p-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-xl">Flight</h2>
-          <Link href={`/booking/${offerId}`} className="text-link">Details</Link>
-        </div>
-        {offer.slices.map((slice) => (
-          <div key={slice.id} className="grid gap-2">
-            <p className="text-sm text-slate">
-              {calendarDate(slice.departing_at.slice(0, 10))}, {offer.airline.name}
-            </p>
-            <SliceSummary slice={slice} />
-          </div>
-        ))}
+      <section className="grid gap-3">
+        <h2 className="font-sporting text-xl">
+          Flight
+          <span className="ml-2 font-sans text-sm font-normal text-slate">
+            {offer.slices.map((slice) => calendarDate(slice.departing_at.slice(0, 10))).join(" – ")}
+          </span>
+        </h2>
+        <FlightCard offer={offer} />
       </section>
 
-      <section className="panel grid gap-4 p-5 sm:p-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-xl">Travellers and seats</h2>
-          <Link href={`/booking/${offerId}/passengers`} className="text-link">Edit travellers</Link>
+      <section className="grid gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
+          <h2 className="font-sporting text-xl">Travellers and seats</h2>
+          <div className="flex gap-5">
+            <Link href={`/booking/${offerId}/passengers`} className="text-link">Edit travellers</Link>
+            {seatAvailability !== "unavailable" && <Link href={`/booking/${offerId}/seats`} className="text-link">Change seats</Link>}
+          </div>
         </div>
-        <ul className="grid gap-3">
+        <ul className={`${card} divide-y divide-[#e6d6cc] px-5 sm:px-6`}>
           {draft.passengers.map((passenger, index) => (
-            <li key={passenger.id} className="grid gap-1 rounded-xl bg-cream px-4 py-3 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
-              <div>
-                <p className="font-semibold">
-                  {passenger.title.charAt(0).toUpperCase() + passenger.title.slice(1)}. {labels[index].label}
+            <li key={passenger.id} className="grid gap-2 py-4 text-[14px] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+              <div className="grid min-w-0 gap-1">
+                <span className="text-[11px] font-medium tracking-[0.04em] text-[#6f625a] uppercase">Traveller {index + 1}</span>
+                <p className="text-[16px] font-semibold capitalize">
+                  {passenger.title}. {labels[index].label}
                 </p>
-                <p className="text-slate">
+                <p className="text-[13px] text-[#6f625a]">
                   Born {calendarDate(passenger.born_on)} · {passenger.email} · {passenger.phone_number}
                 </p>
               </div>
-              <p className="text-slate sm:text-right">
+              <p className="grid gap-1 sm:justify-items-end sm:text-right">
                 {segments.map((segment) => {
                   const seat = draft.seats[segment.id]?.[passenger.id];
                   return (
-                    <span key={segment.id} className="block">
-                      {segments.length > 1 && `${airportCode(segment.origin)}–${airportCode(segment.destination)}: `}
-                      {seat ? <span className="font-semibold text-ink">Seat {seat.designator}</span> : "Seat at check-in"}
+                    <span key={segment.id} className="text-[13px] text-[#6f625a]">
+                      {segments.length > 1 && `${airportCode(segment.origin)}–${airportCode(segment.destination)} · `}
+                      {seat ? <span className="text-[16px] font-semibold text-ink">Seat {seat.designator}</span> : "Seat at check-in"}
                     </span>
                   );
                 })}
@@ -104,12 +118,18 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
             </li>
           ))}
         </ul>
-        <Link href={`/booking/${offerId}/seats`} className="text-link justify-self-start">Change seats</Link>
       </section>
 
       {priced.price_changed && (
-        <Notice tone="warning" title="You're booking at the updated fare">
-          {formatMoney(offer.total_amount, offer.total_currency)} instead of {formatMoney(priced.previous_amount, priced.previous_currency)}.
+        <Notice tone="warning" title="The fare has changed since you searched">
+          It was {formatMoney(priced.previous_amount, priced.previous_currency)} and is now{" "}
+          <strong>{formatMoney(offer.total_amount, offer.total_currency)}</strong>. Book only if the new price works for you.
+        </Notice>
+      )}
+
+      {priced.passenger_identity_documents_required && (
+        <Notice tone="warning" title="This airline asks for passport details">
+          Voyage can&apos;t collect passport details yet, so the airline may reject this booking. Pick another flight if you can.
         </Notice>
       )}
 
@@ -120,6 +140,10 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
           action={
             error.seats ? (
               <Link href={`/booking/${offerId}/seats`} className="btn btn-secondary">Choose seats again</Link>
+            ) : /traveller/i.test(error.message) ? (
+              <Link href={`/booking/${offerId}/passengers`} className="btn btn-secondary">Edit travellers</Link>
+            ) : /already been booked|no longer available/i.test(error.message) ? (
+              <Link href="/flights" className="btn btn-secondary">Search again</Link>
             ) : /price|offer/i.test(error.message) ? (
               <Link href={`/booking/${offerId}`} className="btn btn-secondary">Re-check fare</Link>
             ) : undefined
@@ -129,20 +153,28 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
         </Notice>
       )}
 
-      <section className="panel grid gap-4 p-5 sm:p-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-xl">Total to pay</h2>
-          <p className="font-serif text-3xl tabular-nums">{formatMoney(total, offer.total_currency)}</p>
+      <section className="grid gap-3">
+        <h2 className="font-sporting text-xl">Total to pay</h2>
+        <div className={`${card} grid gap-4 px-5 py-5 sm:px-6`}>
+          <div className="flex items-baseline justify-between gap-4 border-b border-[#e6d6cc] pb-4">
+            <span className="text-[14px] text-[#6f625a]">
+              Fare{seats.length > 0 && " and seats"}, {travellersLabel(offer.passengers)}
+            </span>
+            <span className="text-[24px] leading-none font-semibold tabular-nums">{formatMoney(total, offer.total_currency)}</span>
+          </div>
+          <label className="flex cursor-pointer items-start gap-3 text-[14px]">
+            <input
+              type="checkbox"
+              className="mt-0.5 grid size-4.5 shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[#d9c6ba] bg-white transition-colors before:hidden before:h-2 before:w-1 before:translate-y-[-1px] before:rotate-45 before:border-r-2 before:border-b-2 before:border-cream checked:border-brown checked:bg-brown checked:before:block hover:border-brown/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
+              checked={agreed}
+              onChange={(event) => setAgreed(event.target.checked)}
+            />
+            <span>The traveller names match their passports or IDs, and I accept the airline&apos;s fare rules.</span>
+          </label>
+          <button type="button" className="btn btn-primary w-full rounded-md sm:w-auto sm:justify-self-end" disabled={!agreed || booking} onClick={book}>
+            {booking ? "Booking with the airline…" : `Book for ${formatMoney(total, offer.total_currency)}`}
+          </button>
         </div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-          <input type="checkbox" className="mt-0.5 size-4 accent-forest" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
-          <span>
-            The traveller names match their passports or IDs, and I accept the airline&apos;s fare rules.
-          </span>
-        </label>
-        <button type="button" className="btn btn-primary w-full sm:w-auto sm:justify-self-end" disabled={!agreed || booking} onClick={book}>
-          {booking ? "Booking with the airline…" : `Book for ${formatMoney(total, offer.total_currency)}`}
-        </button>
       </section>
     </div>
   );
