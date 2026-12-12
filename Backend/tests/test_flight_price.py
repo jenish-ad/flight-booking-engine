@@ -71,7 +71,9 @@ def test_price_request_and_unchanged_price(client_factory):
     assert body["previous_amount"] == "123.45"
     assert body["previous_currency"] == "AUD"
     assert body["offer"]["id"] == "off_test"
-    assert body["offer"]["passengers"] == [{"id": "pas_first", "type": "adult"}]
+    assert body["offer"]["passengers"] == [
+        {"id": "pas_first", "type": "adult", "age": None}
+    ]
     assert body["offer"]["total_amount"] == "123.45"
     assert body["offer"]["slices"][0]["segments"][0]["flight_number"] == "123"
     assert body["requires_instant_payment"] is False

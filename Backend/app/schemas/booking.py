@@ -12,7 +12,13 @@ from pydantic import (
     model_validator,
 )
 
-from app.schemas.flight import CurrencyCode, FlightSlice, OfferId, PassengerId
+from app.schemas.flight import (
+    CurrencyCode,
+    FlightPassenger,
+    FlightSlice,
+    OfferId,
+    PassengerId,
+)
 from app.schemas.seat_map import ServiceId
 
 PersonName = Annotated[
@@ -100,6 +106,8 @@ class OrderResponse(BaseModel):
     created_at: datetime
     cancelled_at: datetime | None = None
     slices: list[FlightSlice]
+    # Who's travelling, by type only ("adult", "child"): no names or contact details.
+    passengers: list[FlightPassenger] = []
 
 
 class OrderCancellation(BaseModel):

@@ -94,9 +94,11 @@ def test_search_request_and_response(client_factory):
 
     response = client_factory(handler).post("/flights/search", json=SEARCH)
     assert response.status_code == 200
-    assert response.json()["passengers"] == PASSENGERS
+    # Adults come back with no age; only passengers searched by age have one.
+    expected = [passenger | {"age": None} for passenger in PASSENGERS]
+    assert response.json()["passengers"] == expected
     offer = response.json()["offers"][0]
-    assert offer["passengers"] == PASSENGERS
+    assert offer["passengers"] == expected
     assert offer["id"] == "off_test"
     assert offer["airline"] == AIRLINE
     assert offer["total_amount"] == "123.45"
@@ -195,6 +197,34 @@ def test_missing_token(client_factory):
     assert "DUFFEL_ACCESS_TOKEN" in response.json()["detail"]
 
 
+def test_round_trip_with_children_request(client_factory):
+    return_date = (datetime.now(timezone.utc).date() + timedelta(days=37)).isoformat()
+
+    def handler(request):
+        body = json.loads(request.content)["data"]
+        assert body["slices"] == [
+            {
+                "origin": "SYD",
+                "destination": "MEL",
+                "departure_date": SEARCH["departure_date"],
+            },
+            {"origin": "MEL", "destination": "SYD", "departure_date": return_date},
+        ]
+        assert body["passengers"] == [
+            {"type": "adult"},
+            {"type": "adult"},
+            {"age": 7},
+            {"age": 15},
+        ]
+        return httpx.Response(201, json=provider_response())
+
+    response = client_factory(handler).post(
+        "/flights/search",
+        json=SEARCH | {"return_date": return_date, "child_ages": [7, 15]},
+    )
+    assert response.status_code == 200
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -206,6 +236,11 @@ def test_missing_token(client_factory):
         {"cabin_class": "cargo"},
         {"departure_date": "2000-01-01"},
         {"departure_date": "invalid"},
+        {"return_date": "2000-01-01"},
+        {"child_ages": [1]},
+        {"child_ages": [18]},
+        {"child_ages": ["7"]},
+        {"adults": 2, "child_ages": [5] * 8},
     ],
 )
 def test_invalid_input(client_factory, changes):

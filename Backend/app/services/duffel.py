@@ -1,3 +1,5 @@
+import logging
+import re
 from decimal import Decimal
 
 import httpx
@@ -12,6 +14,88 @@ from app.schemas.flight import (
 )
 from app.schemas.places import Place, PlaceSearchResponse
 from app.schemas.seat_map import SeatMap, SeatMapsResponse
+
+logger = logging.getLogger(__name__)
+
+# Traveller fields Duffel can reject, in words we can show the customer.
+PASSENGER_FIELDS = {
+    "title": "title",
+    "gender": "gender",
+    "given_name": "first name",
+    "family_name": "last name",
+    "born_on": "date of birth",
+    "email": "email",
+    "phone_number": "mobile number",
+    "identity_documents": "passport details",
+}
+OFFER_GONE_CODES = {"offer_no_longer_available", "offer_expired", "not_found"}
+
+
+def _provider_errors(response: httpx.Response) -> list[dict]:
+    try:
+        errors = response.json().get("errors")
+    except (ValueError, AttributeError):
+        return []
+    return (
+        [error for error in errors if isinstance(error, dict)]
+        if isinstance(errors, list)
+        else []
+    )
+
+
+def _error_location(error: dict) -> str:
+    """Where Duffel says the problem is: `source` is usually {"pointer", "field"} but can be a plain string."""
+    source = error.get("source")
+    if isinstance(source, dict):
+        return str(source.get("pointer") or source.get("field") or "")
+    return str(source or "")
+
+
+def _order_rejection(response: httpx.Response) -> "DuffelError":
+    """Turn Duffel's refusal to create an order into a message the customer can act on.
+
+    Only Duffel's error codes and field names are read, never its free-text
+    messages, which can echo the passenger details that were sent.
+    """
+    errors = _provider_errors(response)
+    codes = {str(error.get("code", "")) for error in errors}
+    logger.warning(
+        "Duffel rejected an order: status=%s codes=%s fields=%s",
+        response.status_code,
+        sorted(codes),
+        [_error_location(error) for error in errors],
+    )
+
+    # The airline itself refused the seats. Re-pricing doesn't help: Duffel can
+    # still price an offer the airline won't sell, so send them to search again.
+    if response.status_code in (404, 410) or codes & OFFER_GONE_CODES:
+        return DuffelError(
+            409,
+            "The airline says this fare is no longer available. Please search again and choose another flight.",
+        )
+    if "already_booked" in codes:
+        return DuffelError(
+            409, "This offer has already been booked. Search again for a new fare."
+        )
+    if any("price" in code or "amount" in code for code in codes):
+        return DuffelError(
+            409,
+            "The price has changed since it was confirmed. Please confirm the price again.",
+        )
+    for error in errors:
+        # e.g. "/passengers/1/born_on" or "data.passengers.1.born_on"
+        match = re.search(r"passengers[/.](\d+)[/.](\w+)", _error_location(error))
+        if match and match.group(2) in PASSENGER_FIELDS:
+            number = int(match.group(1)) + 1
+            return DuffelError(
+                422,
+                f"The airline didn't accept traveller {number}'s "
+                f"{PASSENGER_FIELDS[match.group(2)]}. Check it and try again.",
+            )
+    return DuffelError(
+        422,
+        "The airline couldn't accept this booking. Check the traveller details and try again.",
+    )
 
 
 class DuffelError(Exception):
@@ -68,16 +152,29 @@ class DuffelService:
         return response
 
     async def search(self, search: FlightSearchRequest) -> FlightSearchResponse:
+        slices = [
+            {
+                "origin": search.origin,
+                "destination": search.destination,
+                "departure_date": search.departure_date.isoformat(),
+            }
+        ]
+        if search.return_date is not None:
+            # A round trip is a second slice flying back the other way.
+            slices.append(
+                {
+                    "origin": search.destination,
+                    "destination": search.origin,
+                    "departure_date": search.return_date.isoformat(),
+                }
+            )
+        # Duffel takes adults by type and anyone under 18 by age, never both.
+        passengers = [{"type": "adult"} for _ in range(search.adults)]
+        passengers += [{"age": age} for age in search.child_ages]
         payload = {
             "data": {
-                "slices": [
-                    {
-                        "origin": search.origin,
-                        "destination": search.destination,
-                        "departure_date": search.departure_date.isoformat(),
-                    }
-                ],
-                "passengers": [{"type": "adult"} for _ in range(search.adults)],
+                "slices": slices,
+                "passengers": passengers,
                 "cabin_class": search.cabin_class,
             }
         }
@@ -257,10 +354,7 @@ class DuffelService:
             ]
         response = await self._request("POST", "/air/orders", json=payload)
         if response.status_code in (400, 404, 410, 422):
-            raise DuffelError(
-                409,
-                "This offer can no longer be booked. Please confirm the price again.",
-            )
+            raise _order_rejection(response)
         if not response.is_success:
             raise DuffelError(
                 502, "Duffel could not create the order. Please try again later."
@@ -318,6 +412,10 @@ class DuffelService:
                 created_at=data["created_at"],
                 cancelled_at=data.get("cancelled_at"),
                 slices=self._normalize_slices(data["slices"]),
+                passengers=[
+                    {"id": passenger["id"], "type": passenger.get("type")}
+                    for passenger in data.get("passengers") or []
+                ],
             )
         except (KeyError, TypeError, ValueError, IndexError, AttributeError):
             raise DuffelError(

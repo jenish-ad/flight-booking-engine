@@ -123,7 +123,7 @@ def test_invalid_order_is_rejected(client_factory, changes):
 
 @pytest.mark.parametrize(
     ("provider_status", "expected_status"),
-    [(400, 409), (404, 409), (410, 409), (422, 409), (500, 502), (401, 503)],
+    [(400, 422), (404, 409), (410, 409), (422, 422), (500, 502), (401, 503)],
 )
 def test_provider_errors_are_mapped(client_factory, provider_status, expected_status):
     def handler(request):
@@ -140,3 +140,73 @@ def test_invalid_provider_response(client_factory):
 
     response = client_factory(handler).post("/orders", json=ORDER)
     assert response.status_code == 502
+
+
+def rejection(status, **error):
+    return lambda request: httpx.Response(
+        status, json={"errors": [error | {"title": "secret", "message": "Jane secret"}]}
+    )
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "message"),
+    [
+        ({"code": "offer_no_longer_available"}, 409, "no longer available"),
+        ({"code": "already_booked"}, 409, "already been booked"),
+        ({"code": "price_changed"}, 409, "price has changed"),
+        (
+            {"code": "invalid", "source": {"pointer": "/passengers/0/born_on"}},
+            422,
+            "traveller 1's date of birth",
+        ),
+        (
+            {"code": "invalid", "source": {"field": "data.passengers.1.phone_number"}},
+            422,
+            "traveller 2's mobile number",
+        ),
+        ({"code": "something_else"}, 422, "Check the traveller details"),
+        # Duffel sometimes sends `source` as a plain string.
+        (
+            {"code": "invalid", "source": "passengers.0.email"},
+            422,
+            "traveller 1's email",
+        ),
+        ({"code": "invalid", "source": None}, 422, "Check the traveller details"),
+    ],
+)
+def test_order_rejections_explain_what_to_fix(client_factory, error, status, message):
+    response = client_factory(rejection(422, **error)).post("/orders", json=ORDER)
+    assert response.status_code == status
+    assert message in response.json()["detail"]
+    # Duffel's own text can echo passenger data and is never passed on.
+    assert "secret" not in response.text
+
+
+def test_order_rejection_without_json_body(client_factory):
+    response = client_factory(lambda request: httpx.Response(422, text="oops")).post(
+        "/orders", json=ORDER
+    )
+    assert response.status_code == 422
+
+
+def test_order_lists_passenger_types_without_personal_details(client_factory):
+    passengers = [
+        {
+            "id": "pas_1",
+            "type": "adult",
+            "given_name": "Jane",
+            "email": "jane@example.com",
+        },
+        {"id": "pas_2", "type": "child", "given_name": "Sam", "born_on": "2019-01-01"},
+    ]
+
+    def handler(request):
+        return httpx.Response(201, json=provider_order(passengers=passengers))
+
+    response = client_factory(handler).post("/orders", json=ORDER)
+    assert response.status_code == 201
+    assert response.json()["passengers"] == [
+        {"id": "pas_1", "type": "adult", "age": None},
+        {"id": "pas_2", "type": "child", "age": None},
+    ]
+    assert "Jane" not in response.text

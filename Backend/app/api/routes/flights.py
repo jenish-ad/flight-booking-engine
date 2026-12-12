@@ -17,10 +17,13 @@ OFFER_EXPIRY_MARGIN_SECONDS = 60
 
 def search_cache_key(search: FlightSearchRequest) -> str:
     # Every field that changes the results must be part of the key.
-    # Bump v1 when FlightSearchResponse changes so old entries are ignored.
+    # Bump v2 when FlightSearchResponse changes so old entries are ignored.
+    # Sorted: the same children listed in another order is the same search.
+    ages = ",".join(str(age) for age in sorted(search.child_ages)) or "-"
     return (
-        f"flights:search:v1:{search.origin}:{search.destination}:"
-        f"{search.departure_date}:{search.adults}:{search.cabin_class}"
+        f"flights:search:v2:{search.origin}:{search.destination}:"
+        f"{search.departure_date}:{search.return_date or '-'}:"
+        f"{search.adults}:{ages}:{search.cabin_class}"
     )
 
 

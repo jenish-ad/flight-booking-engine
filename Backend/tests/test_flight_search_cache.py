@@ -50,6 +50,12 @@ def test_repeat_search_is_served_from_cache(client_factory, fake_cache):
                 datetime.now(timezone.utc).date() + timedelta(days=31)
             ).isoformat()
         },
+        {
+            "return_date": (
+                datetime.now(timezone.utc).date() + timedelta(days=40)
+            ).isoformat()
+        },
+        {"child_ages": [7]},
     ],
 )
 def test_different_search_is_not_served_from_cache(client_factory, changes):
