@@ -16,8 +16,10 @@ from app.schemas.booking import (
     OrderResponse,
 )
 from app.services.duffel import DuffelError
+from app.utils.log_manager import get_app_logger
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+logger = get_app_logger(__name__)
 
 
 async def get_owned_order(session: Session, user: UserInDB, order_id: str) -> Order:
@@ -40,12 +42,30 @@ async def create_order(
     session: SessionDep,
     current_user: CurrentUser,
 ) -> OrderResponse:
+    """Book the offer and pay from the Duffel balance.
+
+    Call POST /offers/{offer_id}/price first: offers expire quickly and the
+    amount sent here must match the confirmed price.
+    """
+    logger.info(
+        "Creating order for user_id=%s offer_id=%s passengers=%d",
+        current_user.id,
+        order.offer_id,
+        len(order.passengers),
+    )
     try:
         booked = await service.create_order(order)
     except DuffelError as exc:
+        logger.warning(
+            "Order rejected for user_id=%s: %s %s",
+            current_user.id,
+            exc.status_code,
+            exc.detail,
+        )
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
 
     await run_in_threadpool(crud.create_order, session, current_user.id, booked)
+    logger.info("Order %s created for user_id=%s", booked.id, current_user.id)
     return booked
 
 
@@ -56,6 +76,7 @@ async def get_order(
     session: SessionDep,
     current_user: CurrentUser,
 ) -> OrderResponse:
+    """One of the signed-in user's orders, read live from Duffel."""
     await get_owned_order(session, current_user, order_id)
     try:
         return await service.get_order(order_id)
@@ -73,6 +94,9 @@ async def request_cancellation(
     current_user: CurrentUser,
 ) -> OrderCancellation:
     """Get a refund quote. The order is not cancelled until the quote is confirmed."""
+    logger.info(
+        "Cancellation quote for order %s by user_id=%s", order_id, current_user.id
+    )
     order = await get_owned_order(session, current_user, order_id)
     ensure_not_cancelled(order)
     try:
@@ -95,6 +119,7 @@ async def confirm_cancellation(
     session: SessionDep,
     current_user: CurrentUser,
 ) -> OrderCancellation:
+    """Confirm the latest refund quote; Duffel then cancels the order."""
     order = await get_owned_order(session, current_user, order_id)
     ensure_not_cancelled(order)
     # Only the latest quote requested for this order can be confirmed.
@@ -105,6 +130,7 @@ async def confirm_cancellation(
     except DuffelError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
 
+    logger.info("Order %s cancelled by user_id=%s", order_id, current_user.id)
     # Marked cancelled only after Duffel confirms, so a failed call leaves it bookable.
     await run_in_threadpool(
         crud.mark_order_cancelled,

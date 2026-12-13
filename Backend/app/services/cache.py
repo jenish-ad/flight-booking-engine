@@ -1,11 +1,11 @@
-import logging
-
 import redis.asyncio as redis
 from redis.asyncio.retry import Retry
 from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
 
-logger = logging.getLogger(__name__)
+from app.utils.log_manager import get_app_logger
+
+logger = get_app_logger(__name__)
 
 
 class RedisCache:

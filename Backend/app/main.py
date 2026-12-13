@@ -1,4 +1,3 @@
-import logging
 from contextlib import asynccontextmanager
 
 import httpx
@@ -8,8 +7,9 @@ from app.api.routes import flights, offers, orders, places, users
 from app.core.config import get_settings
 from app.core.db import init_db
 from app.services.cache import RedisCache
+from app.utils.log_manager import get_app_logger
 
-logger = logging.getLogger(__name__)
+logger = get_app_logger(__name__)
 
 
 @asynccontextmanager

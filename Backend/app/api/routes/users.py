@@ -8,9 +8,11 @@ from app.crud.users import authenticate_user, create_user, get_user_by_email
 from app.schemas.auth import Token
 from app.schemas.users import UserCreate, UserRead
 from app.services.email import send_email_async
+from app.utils.log_manager import get_app_logger
 from app.utils.security import create_access_token
 
 router = APIRouter(tags=["auth"])
+logger = get_app_logger(__name__)
 
 
 @router.post("/register/", response_model=UserRead)
@@ -28,6 +30,7 @@ def register(
 
     # It saves user in the database
     user = create_user(session, email=user_in.email, password=user_in.password)
+    logger.info("Registered user_id=%s", user.id)
 
     # For sending email
 
@@ -48,6 +51,7 @@ def login(
     user = authenticate_user(session, form_data.username, form_data.password)
 
     if not user:
+        logger.warning("Failed login attempt")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",

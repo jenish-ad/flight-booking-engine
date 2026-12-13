@@ -1,4 +1,3 @@
-import logging
 import re
 from decimal import Decimal
 
@@ -14,8 +13,9 @@ from app.schemas.flight import (
 )
 from app.schemas.places import Place, PlaceSearchResponse
 from app.schemas.seat_map import SeatMap, SeatMapsResponse
+from app.utils.log_manager import get_app_logger
 
-logger = logging.getLogger(__name__)
+logger = get_app_logger(__name__)
 
 # Traveller fields Duffel can reject, in words we can show the customer.
 PASSENGER_FIELDS = {
