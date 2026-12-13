@@ -14,6 +14,7 @@ from app.crud.users import (
 )
 from app.schemas.auth import Token
 from app.schemas.users import (
+    ChangePasswordRequest,
     ForgotPasswordRequest,
     Message,
     ResetPasswordRequest,
@@ -23,7 +24,12 @@ from app.schemas.users import (
 )
 from app.services.email import send_email_async, send_password_reset_email
 from app.utils.log_manager import get_app_logger
-from app.utils.security import create_access_token, create_reset_token, is_expired
+from app.utils.security import (
+    create_access_token,
+    create_reset_token,
+    is_expired,
+    verify_password,
+)
 
 router = APIRouter(tags=["auth"])
 logger = get_app_logger(__name__)
@@ -77,7 +83,30 @@ def login(
 
 @router.get("/users/me", response_model=UserRead)
 def read_current_user(current_user: CurrentUser):
+    """The signed-in user's account (id and email)."""
     return current_user
+
+
+@router.post("/change-password", response_model=Message)
+def change_password(
+    request: ChangePasswordRequest, session: SessionDep, current_user: CurrentUser
+) -> Message:
+    """Change the signed-in user's password. Requires the current password."""
+    if not verify_password(request.old_password, current_user.password):
+        logger.warning("Wrong current password for user_id=%s", current_user.id)
+        raise HTTPException(
+            status_code=400, detail="Your current password is incorrect."
+        )
+    if request.old_password == request.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="Choose a new password that's different from the current one.",
+        )
+
+    # FastAPI reuses one session per request, so current_user is already in it.
+    update_password(session, current_user, request.new_password)
+    logger.info("Password changed for user_id=%s", current_user.id)
+    return Message(message="Your password has been changed.")
 
 
 FORGOT_PASSWORD_MESSAGE = (

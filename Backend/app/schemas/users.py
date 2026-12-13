@@ -34,6 +34,10 @@ class ResetPasswordRequest(NewPassword):
     token: str = Field(min_length=1, max_length=200)
 
 
+class ChangePasswordRequest(NewPassword):
+    old_password: str = Field(min_length=1, max_length=72)
+
+
 class ResetTokenStatus(BaseModel):
     valid: bool
     message: str
