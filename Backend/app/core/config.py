@@ -55,3 +55,15 @@ def get_settings() -> Settings:
         redis_host=os.getenv("REDIS_HOST", "localhost"),
         redis_port=os.getenv("REDIS_PORT", "6379"),
     )
+
+
+def get_cors_origins() -> list[str]:
+    """Browser origins allowed to call the API directly, from CORS_ORIGINS.
+
+    Read on its own (not via Settings) because middleware is added when the app
+    is imported, and importing must not require the full configuration. The
+    Next.js frontend proxies through its own server, so it needn't be listed.
+    """
+    load_dotenv(ENV_FILE)
+    raw = os.getenv("CORS_ORIGINS", "")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
