@@ -152,7 +152,7 @@ def rejection(status, **error):
     ("error", "status", "message"),
     [
         ({"code": "offer_no_longer_available"}, 409, "no longer available"),
-        ({"code": "already_booked"}, 409, "already been booked"),
+        ({"code": "offer_request_already_booked"}, 409, "already been booked"),
         ({"code": "price_changed"}, 409, "price has changed"),
         (
             {"code": "invalid", "source": {"pointer": "/passengers/0/born_on"}},

@@ -28,7 +28,64 @@ PASSENGER_FIELDS = {
     "phone_number": "mobile number",
     "identity_documents": "passport details",
 }
-OFFER_GONE_CODES = {"offer_no_longer_available", "offer_expired", "not_found"}
+
+OFFER_GONE = (
+    409,
+    "The airline says this fare is no longer available. Please search again and choose another flight.",
+)
+PRICE_CHANGED = (
+    409,
+    "The price has changed since it was confirmed. Please confirm the price again.",
+)
+ALREADY_BOOKED = (
+    409,
+    "This offer has already been booked. Search again for a new fare.",
+)
+# Duffel error codes (https://duffel.com/docs/api/overview/errors) mapped to
+# (HTTP status for our client, message the customer can act on).
+DUFFEL_ERROR_MESSAGES: dict[str, tuple[int, str]] = {
+    "offer_no_longer_available": OFFER_GONE,
+    "offer_expired": OFFER_GONE,
+    "not_found": OFFER_GONE,
+    "price_changed": PRICE_CHANGED,
+    "payment_amount_does_not_match_order_amount": PRICE_CHANGED,
+    "payment_currency_does_not_match_order_currency": PRICE_CHANGED,
+    "offer_request_already_booked": ALREADY_BOOKED,
+    "order_creation_already_attempted": ALREADY_BOOKED,
+    "duplicate_booking": (
+        409,
+        "The airline already has this booking for these travellers. Check My trips before booking again.",
+    ),
+    "ancillary_service_not_available": (
+        409,
+        "A selected seat or extra is no longer available. Please choose your seats again.",
+    ),
+    "duplicate_passenger_names": (
+        422,
+        "Two travellers have the same name. Each traveller needs their own name.",
+    ),
+    "invalid_passenger_name": (
+        422,
+        "The airline didn't accept a traveller's name. Use letters only, as on the passport.",
+    ),
+    "invalid_passenger_title": (422, "The airline didn't accept a traveller's title."),
+    "invalid_phone_number": (
+        422,
+        "The airline didn't accept a mobile number. Use international format, e.g. +61400000000.",
+    ),
+    "invalid_email_address": (
+        422,
+        "The airline didn't accept an email address. Check it and try again.",
+    ),
+    "order_passengers_incompatible_with_offer": (
+        422,
+        "The travellers don't match the fare that was searched. Please search again.",
+    ),
+    "insufficient_balance": (
+        503,
+        "Booking is temporarily unavailable. Please try again later.",
+    ),
+}
 
 
 def _provider_errors(response: httpx.Response) -> list[dict]:
@@ -51,6 +108,19 @@ def _error_location(error: dict) -> str:
     return str(source or "")
 
 
+def parse_duffel_error(errors: list[dict]) -> "DuffelError | None":
+    """Map the first Duffel error code we recognise to a customer-facing error.
+
+    Unlike a generic "title: message" fallback, Duffel's free text is never
+    returned: it can echo passenger details. None means no code was recognised.
+    """
+    for error in errors:
+        known = DUFFEL_ERROR_MESSAGES.get(str(error.get("code", "")))
+        if known is not None:
+            return DuffelError(*known)
+    return None
+
+
 def _order_rejection(response: httpx.Response) -> "DuffelError":
     """Turn Duffel's refusal to create an order into a message the customer can act on.
 
@@ -68,20 +138,11 @@ def _order_rejection(response: httpx.Response) -> "DuffelError":
 
     # The airline itself refused the seats. Re-pricing doesn't help: Duffel can
     # still price an offer the airline won't sell, so send them to search again.
-    if response.status_code in (404, 410) or codes & OFFER_GONE_CODES:
-        return DuffelError(
-            409,
-            "The airline says this fare is no longer available. Please search again and choose another flight.",
-        )
-    if "already_booked" in codes:
-        return DuffelError(
-            409, "This offer has already been booked. Search again for a new fare."
-        )
-    if any("price" in code or "amount" in code for code in codes):
-        return DuffelError(
-            409,
-            "The price has changed since it was confirmed. Please confirm the price again.",
-        )
+    if response.status_code in (404, 410):
+        return DuffelError(*OFFER_GONE)
+    mapped = parse_duffel_error(errors)
+    if mapped is not None:
+        return mapped
     for error in errors:
         # e.g. "/passengers/1/born_on" or "data.passengers.1.born_on"
         match = re.search(r"passengers[/.](\d+)[/.](\w+)", _error_location(error))
