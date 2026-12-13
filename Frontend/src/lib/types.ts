@@ -250,3 +250,12 @@ export interface AdminStats {
   cancelled_orders: number;
   booked_value: { currency: string; amount: string }[];
 }
+
+export interface Message {
+  message: string;
+}
+
+export interface ResetTokenStatus {
+  valid: boolean;
+  message: string;
+}

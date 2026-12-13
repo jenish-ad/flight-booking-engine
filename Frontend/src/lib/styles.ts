@@ -37,3 +37,7 @@ export const box =
 export const page = "mx-auto w-full max-w-295 flex-1 px-[5%] py-10 sm:py-14 xl:px-0";
 export const pageTitle =
   "font-sporting text-[30px] leading-[1.02] font-bold tracking-[-0.03em] text-balance sm:text-[40px]";
+
+// Heading of the sign-in, register and password pages.
+export const authTitle =
+  "font-sporting text-4xl leading-[1.02] font-semibold tracking-[-0.03em] text-balance";

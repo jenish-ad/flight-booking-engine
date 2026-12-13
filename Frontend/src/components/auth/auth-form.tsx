@@ -1,5 +1,5 @@
 "use client";
-import { btn, btnPrimary, fieldInput } from "@/lib/styles";
+import { authTitle, btn, btnPrimary, fieldInput, textLink } from "@/lib/styles";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -48,7 +48,7 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
   return (
     <form onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
-        <h1 className="font-sporting text-4xl leading-[1.02] font-semibold tracking-[-0.03em] text-balance">{isRegister ? "Create your account" : "Sign in"}</h1>
+        <h1 className={authTitle}>{isRegister ? "Create your account" : "Sign in"}</h1>
         <p className="text-sm text-slate">
           {isRegister ? "You need an account to hold a price, choose seats and book." : "Sign in to book flights and manage your trips."}
         </p>
@@ -69,6 +69,11 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
           required
         />
       </Field>
+      {!isRegister && (
+        <Link href="/forgot-password" className={`${textLink} -mt-2 justify-self-end`}>
+          Forgot password?
+        </Link>
+      )}
       {isRegister && (
         <Field label="Confirm password">
           <input className={fieldInput} type="password" name="confirm" autoComplete="new-password" required />
