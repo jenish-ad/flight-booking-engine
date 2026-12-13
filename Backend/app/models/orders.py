@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlmodel import Field, SQLModel
@@ -22,5 +22,5 @@ class Order(SQLModel, table=True):
     status: str = Field(default=OrderStatus.CONFIRMED)
     # Duffel only lets the latest cancellation quote for an order be confirmed.
     pending_cancellation_id: str | None = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     cancelled_at: datetime | None = None

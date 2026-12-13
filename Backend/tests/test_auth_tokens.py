@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
@@ -37,11 +37,11 @@ def test_valid_token(session):
     "claims",
     [
         {"sub": EMAIL},  # no exp: would otherwise never expire
-        {"exp": datetime.now(timezone.utc) + timedelta(minutes=5)},  # no sub
-        {"sub": EMAIL, "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+        {"exp": datetime.now(UTC) + timedelta(minutes=5)},  # no sub
+        {"sub": EMAIL, "exp": datetime.now(UTC) - timedelta(minutes=1)},
         {
             "sub": "nobody@example.com",
-            "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+            "exp": datetime.now(UTC) + timedelta(minutes=5),
         },
     ],
     ids=["missing-exp", "missing-sub", "expired", "unknown-user"],
@@ -55,7 +55,7 @@ def test_rejected_tokens(session, claims):
 def test_token_signed_with_other_key_is_rejected(session):
     settings = get_settings()
     token = jwt.encode(
-        {"sub": EMAIL, "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+        {"sub": EMAIL, "exp": datetime.now(UTC) + timedelta(minutes=5)},
         "not-the-real-secret-key-but-long-enough",
         algorithm=settings.algorithm,
     )

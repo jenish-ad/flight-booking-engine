@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -110,6 +110,6 @@ async def confirm_cancellation(
         crud.mark_order_cancelled,
         session,
         order,
-        cancellation.confirmed_at or datetime.now(timezone.utc),
+        cancellation.confirmed_at or datetime.now(UTC),
     )
     return cancellation

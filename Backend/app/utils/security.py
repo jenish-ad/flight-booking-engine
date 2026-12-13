@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from fastapi.security import OAuth2PasswordBearer
@@ -22,9 +22,7 @@ def create_access_token(data: dict, settings: Settings) -> str:
     # Copy the supplied data so the original dictionary isn't modified
     data_to_encode = data.copy()
 
-    expire = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.access_token_expire_minutes
-    )
+    expire = datetime.now(UTC) + timedelta(minutes=settings.access_token_expire_minutes)
 
     # Add the expiration timestamp to the JWT payload
     data_to_encode.update({"exp": expire})

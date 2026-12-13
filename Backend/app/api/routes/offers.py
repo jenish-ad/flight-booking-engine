@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException
 
@@ -23,7 +23,7 @@ async def confirm_price(
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
 
     offer = priced.offer
-    if offer.expires_at <= datetime.now(timezone.utc):
+    if offer.expires_at <= datetime.now(UTC):
         raise HTTPException(
             status_code=410, detail="This offer has expired. Please search again."
         )

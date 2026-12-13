@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException
 from pydantic import ValidationError
@@ -32,7 +32,7 @@ def search_cache_ttl(result: FlightSearchResponse) -> int:
     if not result.offers:
         return EMPTY_SEARCH_CACHE_SECONDS
     first_expiry = min(offer.expires_at for offer in result.offers)
-    seconds_left = (first_expiry - datetime.now(timezone.utc)).total_seconds()
+    seconds_left = (first_expiry - datetime.now(UTC)).total_seconds()
     return int(
         max(
             0, min(SEARCH_CACHE_MAX_SECONDS, seconds_left - OFFER_EXPIRY_MARGIN_SECONDS)

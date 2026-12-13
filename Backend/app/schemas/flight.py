@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -58,7 +58,7 @@ class FlightSearchRequest(BaseModel):
     def validate_journey(self):
         if self.origin == self.destination:
             raise ValueError("Origin and destination must be different")
-        if self.departure_date < datetime.now(timezone.utc).date():
+        if self.departure_date < datetime.now(UTC).date():
             raise ValueError("Departure date must not be in the past")
         if self.return_date is not None and self.return_date < self.departure_date:
             raise ValueError("Return date must not be before the departure date")

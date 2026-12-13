@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -44,7 +44,7 @@ class OrderPassenger(BaseModel):
     @field_validator("born_on")
     @classmethod
     def validate_born_on(cls, value: date) -> date:
-        if value >= datetime.now(timezone.utc).date():
+        if value >= datetime.now(UTC).date():
             raise ValueError("Date of birth must be in the past")
         return value
 

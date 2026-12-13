@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -14,7 +14,7 @@ def unexpected_request(request):
 
 def response_expiring_in(minutes):
     payload = provider_response()
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+    expires_at = datetime.now(UTC) + timedelta(minutes=minutes)
     payload["data"]["offers"][0]["expires_at"] = expires_at.isoformat()
     return payload
 
@@ -45,16 +45,8 @@ def test_repeat_search_is_served_from_cache(client_factory, fake_cache):
         {"adults": 1},
         {"cabin_class": "business"},
         {"destination": "BNE"},
-        {
-            "departure_date": (
-                datetime.now(timezone.utc).date() + timedelta(days=31)
-            ).isoformat()
-        },
-        {
-            "return_date": (
-                datetime.now(timezone.utc).date() + timedelta(days=40)
-            ).isoformat()
-        },
+        {"departure_date": (datetime.now(UTC).date() + timedelta(days=31)).isoformat()},
+        {"return_date": (datetime.now(UTC).date() + timedelta(days=40)).isoformat()},
         {"child_ages": [7]},
     ],
 )
