@@ -11,7 +11,7 @@ import { navLinkClass } from "./nav-styles";
 const item = "rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none";
 
 // Navbar account area: "Sign in" when signed out; the email with a menu
-// (My trips, Admin, Sign out) when signed in.
+// (My trips, Profile, Admin, Sign out) when signed in.
 export default function AccountMenu({ user, onSignedOut }: { user: User | null; onSignedOut: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -73,6 +73,9 @@ export default function AccountMenu({ user, onSignedOut }: { user: User | null; 
         >
           <Link role="menuitem" href="/trips" className={`${item} hover:bg-white/6`} onClick={() => setOpen(false)}>
             My trips
+          </Link>
+          <Link role="menuitem" href="/profile" className={`${item} hover:bg-white/6`} onClick={() => setOpen(false)}>
+            Profile
           </Link>
           {user.is_admin && (
             <Link role="menuitem" href="/admin" className={`${item} hover:bg-white/6`} onClick={() => setOpen(false)}>
