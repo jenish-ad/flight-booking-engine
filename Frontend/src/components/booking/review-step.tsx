@@ -7,12 +7,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { FlightCard } from "@/components/flights/offer-card";
 import Notice from "@/components/ui/notice";
+import type { PaymentMethod } from "@/data/mockPayment";
 import { api, ApiError, loginUrl } from "@/lib/api/client";
 import { clearDraft, seatsTotal, selectedSeatList, useBookingDraft, type BookingDraft } from "@/lib/booking/draft";
 import { useSeatAvailability } from "@/lib/booking/seat-maps";
 import { addMoney, airportCode, calendarDate, formatMoney, travellersLabel } from "@/lib/format";
 import type { CreateOrderRequest, OrderResponse } from "@/lib/types";
 
+import PaymentMethodSelector from "./payment-method";
 import { passengerLabels } from "./seat-step";
 import StepGate from "./step-gate";
 
@@ -24,6 +26,8 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
   const [error, setError] = useState<{ message: string; seats: boolean } | null>(null);
   const [booking, setBooking] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  // UI only for now (mock): not part of the order request.
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const booked = useRef(false);
 
   // The booking is done: forget its draft when we navigate away to the confirmation.
@@ -163,6 +167,7 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
             </span>
             <span className="text-[24px] leading-none font-semibold tabular-nums">{formatMoney(total, offer.total_currency)}</span>
           </div>
+          <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
           <label className="flex cursor-pointer items-start gap-3 text-[14px]">
             <input
               type="checkbox"
