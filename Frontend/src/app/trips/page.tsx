@@ -23,16 +23,11 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
     list = await backend<OrderList>(`/orders?limit=${PAGE_SIZE}&offset=${(page - 1) * PAGE_SIZE}`);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect("/login?next=/trips");
-    const missingEndpoint = error instanceof ApiError && error.status === 405;
     return (
       <>
         <h1 className={pageTitle}>My trips</h1>
         <Notice tone="error" title="Trips couldn't be loaded">
-          {missingEndpoint
-            ? "The backend has no GET /orders route yet. Apply the backend patch that adds it."
-            : error instanceof Error
-              ? error.message
-              : "Try again in a moment."}
+          {error instanceof Error ? error.message : "Try again in a moment."}
         </Notice>
       </>
     );
