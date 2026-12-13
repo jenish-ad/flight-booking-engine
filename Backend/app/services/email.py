@@ -36,3 +36,14 @@ async def send_email_async(subject: str, recipients: list[EmailStr], body_text: 
 
     fm = FastMail(get_mail_config())
     await fm.send_message(message)
+
+
+async def send_password_reset_email(email: str, reset_link: str) -> None:
+    await send_email_async(
+        "Reset your Voyage password",
+        [email],
+        "We received a request to reset your password. "
+        f'<a href="{reset_link}">Choose a new password</a>. '
+        "The link works once and expires in 1 hour. "
+        "If you didn't ask for this, you can ignore this email.",
+    )

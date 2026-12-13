@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlmodel import SQLModel, create_engine
+from sqlalchemy import text
+from sqlmodel import create_engine
 
 from app.models import orders, users  # noqa: F401  (registers the tables)
 
@@ -31,8 +32,12 @@ def test_downgrade_and_upgrade_again(alembic_config):
     command.upgrade(config, "head")
 
 
-def test_upgrades_a_database_made_by_create_all(alembic_config):
+def test_upgrades_a_database_made_before_alembic(alembic_config):
+    """Before Alembic, create_all made the 0001 tables with no version stamp."""
     config, url = alembic_config
-    SQLModel.metadata.create_all(create_engine(url))
+    command.upgrade(config, "0001")
+    with create_engine(url).begin() as connection:
+        connection.execute(text("DROP TABLE alembic_version"))
+
     command.upgrade(config, "head")
     command.check(config)

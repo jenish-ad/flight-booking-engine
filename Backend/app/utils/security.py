@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
 
 import jwt
@@ -35,3 +37,25 @@ def create_access_token(data: dict, settings: Settings) -> str:
     )
 
     return encoded_jwt
+
+
+RESET_TOKEN_LIFETIME = timedelta(hours=1)
+
+
+def hash_reset_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_reset_token() -> tuple[str, str, datetime]:
+    """A new reset token: (token to email, hash to store, expiry)."""
+    token = secrets.token_urlsafe(32)
+    return token, hash_reset_token(token), datetime.now(UTC) + RESET_TOKEN_LIFETIME
+
+
+def is_expired(expires: datetime | None) -> bool:
+    if expires is None:
+        return True
+    # Postgres and SQLite hand back naive datetimes; we always store UTC.
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=UTC)
+    return expires <= datetime.now(UTC)

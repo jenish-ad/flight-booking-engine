@@ -26,6 +26,9 @@ class Settings(BaseModel):
     # Live tokens book real tickets paid from the real Duffel balance.
     allow_live_duffel: bool = False
 
+    # Where password-reset links point.
+    frontend_url: HttpUrl = HttpUrl("http://localhost:3000")
+
     redis_host: str
     redis_port: int
 
@@ -52,6 +55,7 @@ def get_settings() -> Settings:
         duffel_access_token=os.getenv("DUFFEL_ACCESS_TOKEN", ""),
         duffel_base_url=os.getenv("DUFFEL_BASE_URL"),
         allow_live_duffel=os.getenv("ALLOW_LIVE_DUFFEL", "false"),
+        frontend_url=os.getenv("FRONTEND_URL", "http://localhost:3000"),
         redis_host=os.getenv("REDIS_HOST", "localhost"),
         redis_port=os.getenv("REDIS_PORT", "6379"),
     )
