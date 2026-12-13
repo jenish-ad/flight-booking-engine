@@ -25,7 +25,7 @@ jobs:
       # Match the Python version used locally and in the backend Docker image.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
 
       # Make Node.js and its npm/npx commands available for frontend checks.
       - uses: actions/setup-node@v4

@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 # Pinned so a new uv release can't change the build unexpectedly.
 COPY --from=ghcr.io/astral-sh/uv:0.12.17 /uv /uvx /bin/

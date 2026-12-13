@@ -27,3 +27,9 @@ app.include_router(places.router)
 app.include_router(flights.router)
 app.include_router(offers.router)
 app.include_router(orders.router)
+
+
+@app.get("/", tags=["health"])
+def health() -> dict[str, str]:
+    """Liveness check: answers without touching the database, Redis or Duffel."""
+    return {"message": "Flight Booking API"}

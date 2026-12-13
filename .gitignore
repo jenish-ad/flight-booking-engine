@@ -9,3 +9,5 @@ docs
 postman
 *.zip
 .vscode
+backend.log*
+postgres_data/
