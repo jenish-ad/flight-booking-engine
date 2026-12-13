@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 
 from app.models.orders import Order, OrderStatus
 from app.schemas.booking import OrderResponse
@@ -30,6 +30,23 @@ def get_user_order(
             Order.duffel_order_id == duffel_order_id, Order.user_id == user_id
         )
     ).first()
+
+
+def list_user_orders(
+    session: Session, user_id: uuid.UUID, limit: int, offset: int
+) -> tuple[list[Order], int]:
+    """One page of a user's orders, newest first, plus how many they have in all."""
+    total = session.exec(
+        select(func.count()).select_from(Order).where(Order.user_id == user_id)
+    ).one()
+    orders = session.exec(
+        select(Order)
+        .where(Order.user_id == user_id)
+        .order_by(Order.created_at.desc(), Order.id)
+        .offset(offset)
+        .limit(limit)
+    ).all()
+    return list(orders), total
 
 
 def set_pending_cancellation(

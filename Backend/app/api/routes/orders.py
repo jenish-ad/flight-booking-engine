@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
 from sqlmodel import Session
 
@@ -13,7 +14,9 @@ from app.schemas.booking import (
     CreateOrderRequest,
     OrderCancellation,
     OrderId,
+    OrderList,
     OrderResponse,
+    OrderSummary,
 )
 from app.services.duffel import DuffelError
 from app.utils.log_manager import get_app_logger
@@ -67,6 +70,39 @@ async def create_order(
     await run_in_threadpool(crud.create_order, session, current_user.id, booked)
     logger.info("Order %s created for user_id=%s", booked.id, current_user.id)
     return booked
+
+
+@router.get("", response_model=OrderList)
+async def list_orders(
+    session: SessionDep,
+    current_user: CurrentUser,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> OrderList:
+    """The signed-in user's orders, newest first.
+
+    Read from our own table (reference, total, status are saved at booking and
+    on cancellation), so listing makes no Duffel calls. Open one with
+    GET /orders/{order_id} for the live itinerary.
+    """
+    orders, total = await run_in_threadpool(
+        crud.list_user_orders, session, current_user.id, limit, offset
+    )
+    return OrderList(
+        orders=[
+            OrderSummary(
+                id=order.duffel_order_id,
+                booking_reference=order.booking_reference,
+                total_amount=order.total_amount,
+                total_currency=order.total_currency,
+                status=order.status,
+                created_at=order.created_at,
+                cancelled_at=order.cancelled_at,
+            )
+            for order in orders
+        ],
+        total=total,
+    )
 
 
 @router.get("/{order_id}", response_model=OrderResponse)

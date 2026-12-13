@@ -110,6 +110,23 @@ class OrderResponse(BaseModel):
     passengers: list[FlightPassenger] = []
 
 
+class OrderSummary(BaseModel):
+    """A row of the signed-in user's order history, read from our database."""
+
+    id: str = Field(description="Duffel order id (ord_...)")
+    booking_reference: str
+    total_amount: Decimal
+    total_currency: str
+    status: Literal["confirmed", "cancelled"]
+    created_at: datetime
+    cancelled_at: datetime | None = None
+
+
+class OrderList(BaseModel):
+    orders: list[OrderSummary]
+    total: int = Field(description="All of the user's orders, for pagination")
+
+
 class OrderCancellation(BaseModel):
     id: str = Field(description="Send this to the confirm endpoint to cancel the order")
     order_id: str
