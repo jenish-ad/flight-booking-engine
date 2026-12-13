@@ -17,4 +17,5 @@ RUN uv sync --frozen --no-cache --no-dev --no-install-project
 
 COPY . .
 
-CMD ["fastapi", "run", "app/main.py", "--port", "80", "--host", "0.0.0.0"]
+# Bring the database schema up to date, then serve.
+CMD ["sh", "-c", "alembic upgrade head && fastapi run app/main.py --port 80 --host 0.0.0.0"]

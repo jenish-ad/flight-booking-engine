@@ -14,7 +14,8 @@ services:
     volumes:
       - .:/app
       - /app/.venv
-    command: ["/app/.venv/bin/fastapi", "dev", "app/main.py", "--port", "80", "--host", "0.0.0.0"]
+    # Apply database migrations, then start the dev server with live reload.
+    command: ["sh", "-c", "alembic upgrade head && fastapi dev app/main.py --port 80 --host 0.0.0.0"]
 
   db:
     image: postgres:16

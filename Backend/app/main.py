@@ -6,7 +6,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import flights, offers, orders, places, users
 from app.core.config import get_cors_origins, get_settings
-from app.core.db import init_db
 from app.services.cache import RedisCache
 from app.utils.log_manager import get_app_logger
 
@@ -15,7 +14,6 @@ logger = get_app_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
     settings = get_settings()
     if settings.duffel_live_token and not settings.allow_live_duffel:
         logger.warning(

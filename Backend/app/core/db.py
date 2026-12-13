@@ -1,7 +1,7 @@
 from functools import lru_cache
 
 from sqlalchemy import Engine
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, create_engine
 
 from app.core.config import get_settings
 
@@ -12,10 +12,7 @@ def get_engine() -> Engine:
     return create_engine(get_settings().database_url, echo=True)
 
 
+# Tables are created and changed by Alembic: `uv run alembic upgrade head`.
 def get_session():
     with Session(get_engine()) as session:
         yield session
-
-
-def init_db():
-    SQLModel.metadata.create_all(get_engine())
