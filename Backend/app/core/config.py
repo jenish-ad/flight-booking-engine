@@ -23,9 +23,16 @@ class Settings(BaseModel):
 
     duffel_access_token: SecretStr = SecretStr("")
     duffel_base_url: HttpUrl
+    # Live tokens book real tickets paid from the real Duffel balance.
+    allow_live_duffel: bool = False
 
     redis_host: str
     redis_port: int
+
+    @property
+    def duffel_live_token(self) -> bool:
+        token = self.duffel_access_token.get_secret_value().strip()
+        return bool(token) and not token.startswith("duffel_test_")
 
 
 @lru_cache
@@ -44,6 +51,7 @@ def get_settings() -> Settings:
         mail_port=os.getenv("MAIL_PORT"),
         duffel_access_token=os.getenv("DUFFEL_ACCESS_TOKEN", ""),
         duffel_base_url=os.getenv("DUFFEL_BASE_URL"),
+        allow_live_duffel=os.getenv("ALLOW_LIVE_DUFFEL", "false"),
         redis_host=os.getenv("REDIS_HOST", "localhost"),
         redis_port=os.getenv("REDIS_PORT", "6379"),
     )

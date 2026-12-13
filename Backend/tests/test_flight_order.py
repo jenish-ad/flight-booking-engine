@@ -63,7 +63,7 @@ def test_order_request_and_response(client_factory):
     def handler(request):
         assert request.method == "POST"
         assert str(request.url) == "https://duffel.test/air/orders"
-        assert request.headers["Authorization"] == "Bearer test-placeholder"
+        assert request.headers["Authorization"] == "Bearer duffel_test_placeholder"
         assert json.loads(request.content) == {
             "data": {
                 "type": "instant",
@@ -85,7 +85,7 @@ def test_order_request_and_response(client_factory):
     assert body["total_currency"] == "AUD"
     assert body["slices"][0]["stops"] == 0
     assert body["slices"][0]["segments"][0]["flight_number"] == "123"
-    assert "test-placeholder" not in response.text
+    assert "duffel_test_placeholder" not in response.text
 
 
 @pytest.mark.parametrize(
@@ -210,3 +210,28 @@ def test_order_lists_passenger_types_without_personal_details(client_factory):
         {"id": "pas_2", "type": "child", "age": None},
     ]
     assert "Jane" not in response.text
+
+
+def test_live_token_cannot_create_orders(client_factory):
+    def handler(request):
+        raise AssertionError("Duffel must not be called with a live token")
+
+    client = client_factory(handler, token="duffel_live_secret")
+    response = client.post("/orders", json=ORDER)
+
+    assert response.status_code == 503
+    assert "ALLOW_LIVE_DUFFEL" in response.json()["detail"]
+    assert "duffel_live_secret" not in response.text
+
+
+def test_live_token_allowed_when_opted_in(client_factory, monkeypatch):
+    monkeypatch.setenv("ALLOW_LIVE_DUFFEL", "true")
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(500)
+
+    client_factory(handler, token="duffel_live_secret").post("/orders", json=ORDER)
+
+    assert seen, "opting in should let the order reach Duffel"

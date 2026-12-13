@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -22,7 +22,7 @@ def provider_offer(**changes):
         "owner": AIRLINE,
         "total_amount": "123.45",
         "total_currency": "AUD",
-        "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=20)).isoformat(),
+        "expires_at": (datetime.now(UTC) + timedelta(minutes=20)).isoformat(),
         "passenger_identity_documents_required": True,
         "payment_requirements": {
             "requires_instant_payment": False,
@@ -55,7 +55,7 @@ def test_price_request_and_unchanged_price(client_factory):
         assert request.method == "GET"
         assert str(request.url) == "https://duffel.test/air/offers/off_test"
         for key, value in {
-            "Authorization": "Bearer test-placeholder",
+            "Authorization": "Bearer duffel_test_placeholder",
             "Duffel-Version": "v2",
             "Accept": "application/json",
             "Accept-Encoding": "gzip",
@@ -79,7 +79,7 @@ def test_price_request_and_unchanged_price(client_factory):
     assert body["requires_instant_payment"] is False
     assert body["price_guaranteed_until"] == "2026-10-02T12:00:00Z"
     assert body["passenger_identity_documents_required"] is True
-    assert "test-placeholder" not in response.text
+    assert "duffel_test_placeholder" not in response.text
 
 
 @pytest.mark.parametrize(
@@ -140,7 +140,7 @@ def test_invalid_passenger_references(client_factory, passengers):
 
 
 def test_expired_offer(client_factory):
-    expired = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+    expired = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
     response = client_factory(
         lambda _: httpx.Response(200, json=provider_offer(expires_at=expired))
     ).post(PRICE_URL, json=PRICE)
@@ -164,10 +164,10 @@ def test_expired_offer(client_factory):
 )
 def test_provider_errors_do_not_leak_secrets(client_factory, upstream, expected):
     response = client_factory(
-        lambda _: httpx.Response(upstream, text="test-placeholder")
+        lambda _: httpx.Response(upstream, text="duffel_test_placeholder")
     ).post(PRICE_URL, json=PRICE)
     assert response.status_code == expected
-    assert "test-placeholder" not in response.text
+    assert "duffel_test_placeholder" not in response.text
     assert response.json()["detail"]
 
 

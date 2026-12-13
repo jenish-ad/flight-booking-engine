@@ -61,7 +61,7 @@ def test_place_search_request_and_response(client_factory):
     assert (
         str(handler.request.url) == "https://duffel.test/places/suggestions?query=lond"
     )
-    assert handler.request.headers["Authorization"] == "Bearer test-placeholder"
+    assert handler.request.headers["Authorization"] == "Bearer duffel_test_placeholder"
     assert handler.request.headers["Duffel-Version"] == "v2"
 
     city, airport = response.json()["places"]

@@ -33,7 +33,7 @@ def test_settings(monkeypatch):
         "MAIL_FROM_NAME": "test@example.com",
         "MAIL_SERVER": "smtp.example.com",
         "MAIL_PORT": "587",
-        "DUFFEL_ACCESS_TOKEN": "test-placeholder",
+        "DUFFEL_ACCESS_TOKEN": "duffel_test_placeholder",
         "DUFFEL_BASE_URL": "https://duffel.test",
         "REDIS_HOST": "localhost",
         "REDIS_PORT": "6379",
@@ -82,7 +82,9 @@ def client_factory(monkeypatch, engine, fake_cache):
     clients = []
     monkeypatch.setenv("DUFFEL_BASE_URL", "https://duffel.test")
 
-    def make(handler, token="test-placeholder", authenticated=True, user_id=USER_ID):
+    def make(
+        handler, token="duffel_test_placeholder", authenticated=True, user_id=USER_ID
+    ):
         monkeypatch.setenv("DUFFEL_ACCESS_TOKEN", token)
         get_settings.cache_clear()
         settings = get_settings()

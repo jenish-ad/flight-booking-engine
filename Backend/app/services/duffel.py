@@ -328,6 +328,13 @@ class DuffelService:
         return total
 
     async def create_order(self, order: CreateOrderRequest) -> OrderResponse:
+        # Orders are paid from the Duffel balance: free in test mode, real money live.
+        if self.settings.duffel_live_token and not self.settings.allow_live_duffel:
+            raise DuffelError(
+                503,
+                "Booking is disabled: the server has a live Duffel token. "
+                "Use a duffel_test_ token, or set ALLOW_LIVE_DUFFEL=true.",
+            )
         amount = order.amount
         if order.services:
             amount += await self._seats_total(order)

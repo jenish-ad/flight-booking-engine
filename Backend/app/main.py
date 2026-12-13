@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 import httpx
@@ -8,11 +9,18 @@ from app.core.config import get_settings
 from app.core.db import init_db
 from app.services.cache import RedisCache
 
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     settings = get_settings()
+    if settings.duffel_live_token and not settings.allow_live_duffel:
+        logger.warning(
+            "DUFFEL_ACCESS_TOKEN is a live token; order creation is disabled "
+            "until ALLOW_LIVE_DUFFEL=true is set."
+        )
     app.state.cache = RedisCache(settings.redis_host, settings.redis_port)
     # One shared client for the app's lifetime so connections are pooled across requests.
     async with httpx.AsyncClient() as client:

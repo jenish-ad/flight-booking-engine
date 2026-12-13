@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -7,9 +7,7 @@ import pytest
 SEARCH = {
     "origin": "SYD",
     "destination": "MEL",
-    "departure_date": (
-        datetime.now(timezone.utc).date() + timedelta(days=30)
-    ).isoformat(),
+    "departure_date": (datetime.now(UTC).date() + timedelta(days=30)).isoformat(),
     "adults": 2,
     "cabin_class": "economy",
 }
@@ -71,7 +69,7 @@ def test_search_request_and_response(client_factory):
             == "https://duffel.test/air/offer_requests?return_offers=true"
         )
         for key, value in {
-            "Authorization": "Bearer test-placeholder",
+            "Authorization": "Bearer duffel_test_placeholder",
             "Duffel-Version": "v2",
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -110,7 +108,7 @@ def test_search_request_and_response(client_factory):
     assert flight_slice["id"] == "sli_test"
     assert flight_slice["segments"][0]["id"] == "seg_SYDMEL"
     assert flight_slice["segments"][0]["flight_number"] == "123"
-    assert "test-placeholder" not in response.text
+    assert "duffel_test_placeholder" not in response.text
 
 
 @pytest.mark.parametrize("location", ["request", "offer"])
@@ -169,10 +167,10 @@ def test_empty_and_malformed_results(client_factory, payload):
 )
 def test_provider_errors_do_not_leak_secrets(client_factory, upstream, expected):
     response = client_factory(
-        lambda _: httpx.Response(upstream, text="test-placeholder")
+        lambda _: httpx.Response(upstream, text="duffel_test_placeholder")
     ).post("/flights/search", json=SEARCH)
     assert response.status_code == expected
-    assert "test-placeholder" not in response.text
+    assert "duffel_test_placeholder" not in response.text
     assert response.json()["detail"]
 
 
@@ -198,7 +196,7 @@ def test_missing_token(client_factory):
 
 
 def test_round_trip_with_children_request(client_factory):
-    return_date = (datetime.now(timezone.utc).date() + timedelta(days=37)).isoformat()
+    return_date = (datetime.now(UTC).date() + timedelta(days=37)).isoformat()
 
     def handler(request):
         body = json.loads(request.content)["data"]
