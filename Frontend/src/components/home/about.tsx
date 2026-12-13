@@ -1,3 +1,4 @@
+import { textLink } from "@/lib/styles";
 export default function About() {
   return (
     <section
@@ -6,7 +7,7 @@ export default function About() {
     >
       <div>
         <p className="text-[11px] font-semibold uppercase">Why Voyage</p>
-        <h2 className="mt-4.5 font-sporting text-[38px] leading-[1.08] sm:text-5xl">
+        <h2 className="mt-4.5 font-sporting text-[38px] leading-[1.08] sm:text-5xl text-balance">
           Flight booking.
           <br />
           <em className="text-tan">Made simple.</em>
@@ -16,7 +17,7 @@ export default function About() {
         <p className="mb-6 max-w-110 leading-[1.8] text-[#526259]">
           Enter your departure airport, destination and travel dates. Find a flight that fits your schedule and continue to booking.
         </p>
-        <a className="text-link" href="#search">
+        <a className={textLink} href="#search">
           Search flights <span aria-hidden="true">&rarr;</span>
         </a>
       </div>

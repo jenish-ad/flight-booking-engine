@@ -1,3 +1,4 @@
+import { box } from "@/lib/styles";
 import SliceDetails from "@/components/flights/slice-details";
 import StatusBadge from "@/components/ui/status-badge";
 import { airportCode, formatDuration, sliceMinutes, wallDate, wallTime } from "@/lib/format";
@@ -7,13 +8,20 @@ import TicketShell from "./ticket-shell";
 
 const muted = "text-[#6f625a]";
 
+// Bites half-circle notches out of the ticket with a mask (not painted
+// circles), so the page photo shows through: one on the left edge level with
+// the tear line (--tear-y, measured by TicketShell), and from 40rem, where the
+// stub shows, one top and one bottom where the stub tears off.
+const ticketCut =
+  "[--notch:11px] [mask:radial-gradient(circle_var(--notch)_at_0_var(--tear-y,-99px),#0000_97%,#000)] min-[40rem]:[--stub:10.5rem] min-[40rem]:[mask:radial-gradient(circle_var(--notch)_at_0_var(--tear-y,-99px),#0000_97%,#000),radial-gradient(circle_var(--notch)_at_calc(100%-var(--stub))_0,#0000_97%,#000),radial-gradient(circle_var(--notch)_at_calc(100%-var(--stub))_100%,#0000_97%,#000)] min-[40rem]:mask-intersect";
+
 // A paper boarding pass: route and itinerary on the left, a tear-off stub with
 // the booking reference on the right (from sm up). Set in the serif face.
 export default function Ticket({ order }: { order: OrderResponse }) {
   const roundTrip = order.slices.length > 1;
 
   return (
-    <TicketShell className="ticket-cut box grid font-serif text-ink sm:grid-cols-[minmax(0,1fr)_10.5rem]">
+    <TicketShell className={`${ticketCut} ${box} grid font-serif text-ink sm:grid-cols-[minmax(0,1fr)_10.5rem]`}>
       <div className="grid min-w-0 gap-4 px-6 py-5 sm:px-8 sm:py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-0.5">
@@ -40,7 +48,7 @@ export default function Ticket({ order }: { order: OrderResponse }) {
       {/* The stub: dotted tear edge, the reference again and a decorative barcode */}
       <div className="hidden content-start justify-items-center gap-4 border-l-2 border-dotted border-[#cdbfb3] px-5 pt-8 pb-6 sm:grid">
         <div className="grid justify-items-center gap-1 text-center">
-          <span className={`text-[11px] font-medium tracking-[0.05em] uppercase ${muted}`}>Booking ref</span>
+          <span className={`text-[11px] font-medium tracking-wider uppercase ${muted}`}>Booking ref</span>
           <span className="text-[22px] leading-none font-medium tracking-[0.02em]">{order.booking_reference}</span>
         </div>
         <Barcode value={order.booking_reference} />

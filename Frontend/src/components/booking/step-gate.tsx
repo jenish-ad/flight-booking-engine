@@ -1,4 +1,5 @@
 "use client";
+import { btn, btnPrimary, btnSecondary } from "@/lib/styles";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,7 +36,7 @@ export default function StepGate({
         tone="error"
         title="This fare has expired"
         action={
-          <Link href="/flights" className="btn btn-primary">
+          <Link href="/flights" className={`${btn} ${btnPrimary}`}>
             Search again
           </Link>
         }
@@ -51,7 +52,7 @@ export default function StepGate({
         tone="warning"
         title="Add traveller details first"
         action={
-          <Link href={`/booking/${offerId}/passengers`} className="btn btn-secondary">
+          <Link href={`/booking/${offerId}/passengers`} className={`${btn} ${btnSecondary}`}>
             Add travellers
           </Link>
         }

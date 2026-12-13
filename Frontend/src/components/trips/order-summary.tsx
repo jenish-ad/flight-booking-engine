@@ -1,3 +1,4 @@
+import { box } from "@/lib/styles";
 import { formatMoney, instant, travellersLabel } from "@/lib/format";
 import type { OrderResponse } from "@/lib/types";
 
@@ -8,8 +9,8 @@ export default function OrderSummary({ order }: { order: OrderResponse }) {
   if (order.passengers?.length) rows.push(["Passengers", travellersLabel(order.passengers)]);
 
   return (
-    <aside className="box grid content-start gap-3 p-6">
-      <h2 className="font-sporting text-[21px] leading-tight font-bold tracking-[-0.05em] whitespace-nowrap">Booking summary</h2>
+    <aside className={`${box} grid content-start gap-3 p-6`}>
+      <h2 className="font-sporting text-[21px] leading-tight font-bold tracking-tighter whitespace-nowrap text-balance">Booking summary</h2>
       <dl className="grid font-serif text-[15px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-4 [&>div]:py-3 [&>div+div]:border-t [&>div+div]:border-[#ead8cd]">
         {rows.map(([term, value]) => (
           <div key={term}>

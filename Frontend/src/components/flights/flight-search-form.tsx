@@ -191,11 +191,11 @@ function Picker({
       <span className="relative flex items-center">
         <select
           name={name}
-          className="search-select cursor-pointer appearance-none bg-transparent py-1 pr-6 outline-none focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+          className="cursor-pointer appearance-none bg-transparent py-1 pr-6 outline-none focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
           {...(onChange ? { value, onChange: (event: React.ChangeEvent<HTMLSelectElement>) => onChange(event.target.value) } : { defaultValue: value })}
         >
           {options.map(([optionValue, optionLabel]) => (
-            <option key={optionValue} value={optionValue}>
+            <option key={optionValue} value={optionValue} className={optionClass}>
               {optionLabel}
             </option>
           ))}
@@ -209,6 +209,10 @@ function Picker({
 }
 
 const iconClass = "size-5.5 shrink-0 text-ink";
+
+// Dropdown rows, in browsers with customizable selects: the checked one in brown.
+const optionClass =
+  "supports-[appearance:base-select]:cursor-pointer supports-[appearance:base-select]:rounded supports-[appearance:base-select]:px-3 supports-[appearance:base-select]:py-2.5 supports-[appearance:base-select]:text-sm supports-[appearance:base-select]:font-medium supports-[appearance:base-select]:text-ink supports-[appearance:base-select]:hover:not-checked:bg-[#f3eeea] supports-[appearance:base-select]:focus-visible:not-checked:bg-[#f3eeea] supports-[appearance:base-select]:focus-visible:outline-none supports-[appearance:base-select]:checked:bg-brown supports-[appearance:base-select]:checked:font-semibold supports-[appearance:base-select]:checked:text-cream";
 
 
 

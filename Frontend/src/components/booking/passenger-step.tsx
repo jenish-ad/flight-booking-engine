@@ -1,4 +1,5 @@
 "use client";
+import { box } from "@/lib/styles";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -63,7 +64,7 @@ function blank(id: string): OrderPassenger {
 }
 
 // Sized and styled like the flight search page: small caps labels, 14px fields.
-const label = "grid min-w-0 gap-2 text-[11px] font-semibold tracking-[0.05em] text-ink uppercase";
+const label = "grid min-w-0 gap-2 text-[11px] font-semibold tracking-wider text-ink uppercase";
 const field =
   "h-11 min-w-0 rounded-md border border-[#e6d9cf] bg-white/70 px-3.5 text-[14px] font-medium tracking-normal normal-case outline-none transition-[border-color,box-shadow] duration-150 placeholder:font-normal placeholder:text-[#8f857d] focus:border-brown focus:shadow-[0_0_0_3px_#6b3d1e1f] aria-invalid:border-danger motion-reduce:transition-none";
 const input = `${field} w-full text-ink`;
@@ -172,7 +173,7 @@ function PassengerForm({ draft, offerId }: { draft: BookingDraft; offerId: strin
         return (
           <fieldset
             key={passenger.id}
-            className="box grid gap-6 p-6 sm:p-8"
+            className={`${box} grid gap-6 p-6 sm:p-8`}
           >
             <legend className="sr-only">Passenger {index + 1}</legend>
             <div className="grid gap-1" aria-hidden="true">

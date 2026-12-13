@@ -1,4 +1,5 @@
 "use client";
+import { box } from "@/lib/styles";
 
 import { usePathname, useRouter } from "next/navigation";
 
@@ -11,7 +12,7 @@ import ExpiryCountdown from "./expiry-countdown";
 import { PASSENGER_FORM_ID } from "./passenger-step";
 import { SEAT_FORM_ID } from "./seat-step";
 
-const card = "box";
+const card = box;
 
 export default function BookingSummary({ offerId }: { offerId: string }) {
   const [draft] = useBookingDraft(offerId);
@@ -46,7 +47,7 @@ export default function BookingSummary({ offerId }: { offerId: string }) {
     // scrolls inside itself rather than being cut off.
     <aside className={`${card} grid content-start gap-5 overflow-x-hidden p-6 lg:sticky lg:top-30 lg:max-h-[calc(100svh-8.5rem)] lg:overflow-y-auto`}>
       <div className="grid gap-1">
-        <h2 className="font-sporting text-[26px] leading-tight font-bold">Your trip</h2>
+        <h2 className="font-sporting text-[26px] leading-tight font-bold text-balance">Your trip</h2>
         <ExpiryCountdown expiresAt={offer.expires_at} />
       </div>
 

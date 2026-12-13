@@ -1,3 +1,4 @@
+import { panel, pageTitle } from "@/lib/styles";
 import type { Metadata } from "next";
 
 import AdminError from "@/components/admin/admin-error";
@@ -28,13 +29,13 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="page-title">Users</h1>
+        <h1 className={pageTitle}>Users</h1>
         <p className="text-sm text-slate">{list.total} total</p>
       </div>
       <SearchBar action="/admin/users" placeholder="Search by email" defaultQuery={q} />
 
       {list.users.length ? (
-        <div className="panel overflow-x-auto">
+        <div className={`${panel} overflow-x-auto`}>
           <table className="w-full min-w-130 text-left text-sm">
             <thead className="border-b border-line text-xs text-slate">
               <tr>
@@ -69,7 +70,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
           </table>
         </div>
       ) : (
-        <p className="panel px-6 py-8 text-sm text-slate">No users match this search.</p>
+        <p className={`${panel} px-6 py-8 text-sm text-slate`}>No users match this search.</p>
       )}
 
       <Pagination page={page} pageSize={PAGE_SIZE} total={list.total} basePath="/admin/users" query={{ q }} />

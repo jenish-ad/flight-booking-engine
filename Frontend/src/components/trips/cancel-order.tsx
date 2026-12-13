@@ -1,4 +1,5 @@
 "use client";
+import { btn, btnSecondary, btnDanger, box } from "@/lib/styles";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -58,9 +59,9 @@ export default function CancelOrder({ orderId }: { orderId: string }) {
   const expired = secondsLeft === 0;
 
   return (
-    <section className="box grid gap-4 p-6">
+    <section className={`${box} grid gap-4 p-6`}>
       <div className="grid gap-1">
-        <h2 className="font-sporting text-2xl">Cancel this trip</h2>
+        <h2 className="font-sporting text-2xl text-balance">Cancel this trip</h2>
         <p className="text-sm text-slate">
           See what the airline will refund first. Nothing is cancelled until you confirm.
         </p>
@@ -83,18 +84,18 @@ export default function CancelOrder({ orderId }: { orderId: string }) {
           </p>
           <div className="flex flex-wrap gap-3">
             {expired ? (
-              <button type="button" className="btn btn-secondary" disabled={pending} onClick={requestQuote}>
+              <button type="button" className={`${btn} ${btnSecondary}`} disabled={pending} onClick={requestQuote}>
                 Get a new quote
               </button>
             ) : (
-              <button type="button" className="btn btn-danger" disabled={pending} onClick={confirm}>
+              <button type="button" className={`${btn} ${btnDanger}`} disabled={pending} onClick={confirm}>
                 {pending ? "Cancelling…" : "Cancel trip"}
               </button>
             )}
           </div>
         </div>
       ) : (
-        <button type="button" className="btn btn-secondary justify-self-start" disabled={pending} onClick={requestQuote}>
+        <button type="button" className={`${btn} ${btnSecondary} justify-self-start`} disabled={pending} onClick={requestQuote}>
           {pending ? "Asking the airline…" : "See refund amount"}
         </button>
       )}

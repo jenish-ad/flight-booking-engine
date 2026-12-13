@@ -1,4 +1,5 @@
 "use client";
+import { textLink, btnBase, btnPrimary, btnSecondary, panel } from "@/lib/styles";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -77,7 +78,7 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
   const header = (
     // Nudged up and a size down from the standard page title.
     <div className="-mt-4 grid gap-1.5 sm:-mt-6">
-      <h1 className="font-sporting text-[26px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[32px]">Choose seats</h1>
+      <h1 className="font-sporting text-[26px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[32px] text-balance">Choose seats</h1>
       <p className="text-slate">Optional. Skip this and the airline assigns seats at check-in.</p>
     </div>
   );
@@ -86,7 +87,7 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
     return (
       <div className="grid gap-6">
         {header}
-        <div className="panel grid place-items-center px-6 py-16">
+        <div className={`${panel} grid place-items-center px-6 py-16`}>
           <Spinner label="Loading the cabin layout…" />
         </div>
       </div>
@@ -130,7 +131,7 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
                 type="button"
                 aria-selected={segment.id === segmentId}
                 onClick={() => setSegmentId(segment.id)}
-                className={`btn px-4 py-2.5 ${segment.id === segmentId ? "btn-primary" : "btn-secondary"}`}
+                className={`${btnBase} rounded-xl px-4 py-2.5 ${segment.id === segmentId ? btnPrimary : btnSecondary}`}
               >
                 {airportCode(segment.origin)} to {airportCode(segment.destination)}
                 <span className="text-xs font-medium opacity-75">
@@ -169,13 +170,13 @@ function SeatPicker({ draft, offerId }: { draft: BookingDraft; offerId: string }
             );
           })}
           {selections[activePassenger] && (
-            <button type="button" className="text-link mt-1 cursor-pointer justify-self-start" onClick={() => select(activePassenger, null)}>
+            <button type="button" className={`${textLink} mt-1 cursor-pointer justify-self-start`} onClick={() => select(activePassenger, null)}>
               Remove {selections[activePassenger].designator}
             </button>
           )}
         </fieldset>
 
-        <div className="panel min-w-0 py-6">
+        <div className={`${panel} min-w-0 py-6`}>
           {seatMap ? (
             <SeatMap
               seatMap={seatMap}

@@ -43,8 +43,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${newsreader.variable} ${archivo.variable} ${sportingGrotesque.variable} ${manrope.variable} h-full`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className={`${geistSans.variable} ${newsreader.variable} ${archivo.variable} ${sportingGrotesque.variable} ${manrope.variable} h-full scheme-light scroll-pt-24 scroll-smooth motion-reduce:scroll-auto`}>
+      <body className="flex min-h-full flex-col bg-blush font-sans text-ink antialiased text-pretty font-features-['kern','liga'] [text-rendering:optimizeLegibility]">{children}</body>
     </html>
   );
 }

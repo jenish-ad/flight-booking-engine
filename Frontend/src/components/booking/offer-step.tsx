@@ -1,4 +1,5 @@
 "use client";
+import { btn, btnPrimary, panel } from "@/lib/styles";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,7 +64,7 @@ export default function OfferStep({
 
   if (missing) {
     return (
-      <Notice tone="warning" title="Start from your search results" action={<Link href="/flights" className="btn btn-primary">Search flights</Link>}>
+      <Notice tone="warning" title="Start from your search results" action={<Link href="/flights" className={`${btn} ${btnPrimary}`}>Search flights</Link>}>
         Choose a flight from the results so we know which fare you saw.
       </Notice>
     );
@@ -71,7 +72,7 @@ export default function OfferStep({
 
   if (state.status === "expired") {
     return (
-      <Notice tone="error" title="This fare is no longer available" action={<Link href="/flights" className="btn btn-primary">Search again</Link>}>
+      <Notice tone="error" title="This fare is no longer available" action={<Link href="/flights" className={`${btn} ${btnPrimary}`}>Search again</Link>}>
         The airline released it. Search again to see current prices.
       </Notice>
     );
@@ -83,7 +84,7 @@ export default function OfferStep({
 
   // Still checking, or on the way to travellers.
   return (
-    <div className="panel grid place-items-center px-6 py-16">
+    <div className={`${panel} grid place-items-center px-6 py-16`}>
       <Spinner label="Checking the latest fare with the airline…" />
     </div>
   );

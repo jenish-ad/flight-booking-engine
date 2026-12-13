@@ -1,3 +1,4 @@
+import { btn, btnPrimary, panel, pageTitle } from "@/lib/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -25,7 +26,7 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
     const missingEndpoint = error instanceof ApiError && error.status === 405;
     return (
       <>
-        <h1 className="page-title">My trips</h1>
+        <h1 className={pageTitle}>My trips</h1>
         <Notice tone="error" title="Trips couldn't be loaded">
           {missingEndpoint
             ? "The backend has no GET /orders route yet. Apply the backend patch that adds it."
@@ -40,14 +41,14 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="page-title">My trips</h1>
-        <Link href="/flights" className="btn btn-primary">
+        <h1 className={pageTitle}>My trips</h1>
+        <Link href="/flights" className={`${btn} ${btnPrimary}`}>
           Book a flight
         </Link>
       </div>
 
       {list.orders.length === 0 ? (
-        <EmptyState title="No trips yet" action={<Link href="/flights" className="btn btn-primary">Search flights</Link>}>
+        <EmptyState title="No trips yet" action={<Link href="/flights" className={`${btn} ${btnPrimary}`}>Search flights</Link>}>
           Flights you book appear here, with the booking reference and the option to cancel.
         </EmptyState>
       ) : (
@@ -56,7 +57,7 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
             <li key={order.id}>
               <Link
                 href={`/trips/${order.id}`}
-                className="panel grid grid-cols-[1fr_auto] items-center gap-4 p-5 transition-colors hover:bg-mist motion-reduce:transition-none sm:grid-cols-[1fr_auto_auto] sm:gap-8"
+                className={`${panel} grid grid-cols-[1fr_auto] items-center gap-4 p-5 transition-colors hover:bg-mist motion-reduce:transition-none sm:grid-cols-[1fr_auto_auto] sm:gap-8`}
               >
                 <div>
                   <p className="font-serif text-2xl tracking-[0.06em]">{order.booking_reference}</p>

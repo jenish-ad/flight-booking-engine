@@ -1,3 +1,4 @@
+import { panel, pageTitle } from "@/lib/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -34,13 +35,13 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="page-title">Orders</h1>
+        <h1 className={pageTitle}>Orders</h1>
         <p className="text-sm text-slate">{list.total} total</p>
       </div>
       <SearchBar action="/admin/orders" placeholder="Booking reference, order id or email" defaultQuery={q} status={{ value: status }} />
 
       {list.orders.length ? (
-        <div className="panel overflow-x-auto">
+        <div className={`${panel} overflow-x-auto`}>
           <table className="w-full min-w-170 text-left text-sm">
             <thead className="border-b border-line text-xs text-slate">
               <tr>
@@ -69,7 +70,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
           </table>
         </div>
       ) : (
-        <p className="panel px-6 py-8 text-sm text-slate">No orders match this search.</p>
+        <p className={`${panel} px-6 py-8 text-sm text-slate`}>No orders match this search.</p>
       )}
 
       <Pagination page={page} pageSize={PAGE_SIZE} total={list.total} basePath="/admin/orders" query={{ q, status }} />

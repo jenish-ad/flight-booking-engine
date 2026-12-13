@@ -48,7 +48,7 @@ export default function OfferList({ offers }: { offers: FlightOffer[] }) {
     <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="grid rounded-md border border-[#efe1d8] bg-[#fbf1ec] px-5 pt-4 pb-2 shadow-[0_1px_2px_#6b3d1e0d]">
         <div className="flex items-center justify-between border-b border-[#e6d6cc] pb-3.5">
-          <h2 className="font-sporting text-[22px] font-bold">Filters</h2>
+          <h2 className="font-sporting text-[22px] font-bold text-balance">Filters</h2>
           <button
             type="button"
             onClick={reset}

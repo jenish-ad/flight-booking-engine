@@ -1,3 +1,4 @@
+import { page } from "@/lib/styles";
 import { notFound, redirect } from "next/navigation";
 
 import AdminNav from "@/components/admin/admin-nav";
@@ -13,7 +14,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
       <Navbar />
-      <main className="page grid content-start gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
+      <main className={`${page} grid content-start gap-8 md:grid-cols-[180px_minmax(0,1fr)]`}>
         <AdminNav />
         <div className="grid min-w-0 content-start gap-8">{children}</div>
       </main>

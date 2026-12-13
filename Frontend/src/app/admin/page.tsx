@@ -1,3 +1,4 @@
+import { textLink, panel, pageTitle } from "@/lib/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -30,7 +31,7 @@ export default async function AdminOverview() {
 
   return (
     <>
-      <h1 className="page-title">Overview</h1>
+      <h1 className={pageTitle}>Overview</h1>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
         {figures.map((figure) => (
@@ -42,11 +43,11 @@ export default async function AdminOverview() {
       </dl>
 
       <section className="grid gap-3">
-        <h2 className="font-sporting text-2xl">Value of confirmed bookings</h2>
+        <h2 className="font-sporting text-2xl text-balance">Value of confirmed bookings</h2>
         {stats.booked_value.length ? (
           <ul className="flex flex-wrap gap-3">
             {stats.booked_value.map((entry) => (
-              <li key={entry.currency} className="panel px-5 py-3 font-semibold tabular-nums">
+              <li key={entry.currency} className={`${panel} px-5 py-3 font-semibold tabular-nums`}>
                 {formatMoney(entry.amount, entry.currency)}
               </li>
             ))}
@@ -58,11 +59,11 @@ export default async function AdminOverview() {
 
       <section className="grid gap-3">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-sporting text-2xl">Latest orders</h2>
-          <Link href="/admin/orders" className="text-link">All orders</Link>
+          <h2 className="font-sporting text-2xl text-balance">Latest orders</h2>
+          <Link href="/admin/orders" className={textLink}>All orders</Link>
         </div>
         {recent.orders.length ? (
-          <ul className="panel divide-y divide-line">
+          <ul className={`${panel} divide-y divide-line`}>
             {recent.orders.map((order) => (
               <li key={order.id}>
                 <Link href={`/admin/orders/${order.id}`} className="grid grid-cols-[1fr_auto] items-center gap-4 px-5 py-4 hover:bg-mist sm:grid-cols-[120px_1fr_auto_auto]">

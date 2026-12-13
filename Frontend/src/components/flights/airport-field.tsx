@@ -1,4 +1,5 @@
 "use client";
+import { searchField, searchInput } from "@/lib/styles";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
@@ -45,8 +46,8 @@ export default function AirportField({
   label,
   name,
   defaultCode = "",
-  className = "search-field",
-  inputClassName = "search-input",
+  className = searchField,
+  inputClassName = searchInput,
   dropUp = false,
   icon,
   value,

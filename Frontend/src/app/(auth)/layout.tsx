@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <p className="font-serif text-4xl">DEL</p>
             </div>
           </div>
-          <div className="ticket-perforation h-3" aria-hidden="true" />
+          <div className="h-3 bg-[radial-gradient(circle,var(--color-line-dashed)_1.5px,transparent_1.6px)] bg-size-[10px_10px] bg-center bg-repeat-x" aria-hidden="true" />
           <div className="grid grid-cols-3 gap-3 px-6 pt-4 pb-6 text-xs">
             <p>
               <span className="block text-slate">Seat</span>
@@ -35,7 +35,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </div>
-        <p className="max-w-xs font-display text-2xl leading-tight font-medium text-cream/90 [font-stretch:125%]">
+        <p className="max-w-xs font-display text-2xl leading-tight font-medium text-cream/90 font-stretch-125%">
           Your bookings, seats and cancellations in one place.
         </p>
       </section>

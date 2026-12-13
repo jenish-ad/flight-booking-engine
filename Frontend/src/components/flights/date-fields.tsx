@@ -1,4 +1,5 @@
 "use client";
+import { searchFieldBase, searchField, searchInput } from "@/lib/styles";
 
 import { useSyncExternalStore, type ReactNode } from "react";
 
@@ -37,12 +38,12 @@ export default function DateField({
   const floor = min && today && min > today ? min : (min ?? today);
 
   return (
-    <label className={`search-field ${disabled ? "cursor-pointer opacity-45" : ""}`} onClick={disabled ? onDisabledClick : undefined}>
+    <label className={disabled ? `${searchFieldBase} cursor-pointer opacity-45` : searchField} onClick={disabled ? onDisabledClick : undefined}>
       {icon}
       <span className="grid min-w-0 flex-1 gap-0.5">
         <span>{label}</span>
         <input
-          className={`search-input ${disabled ? "pointer-events-none" : ""}`}
+          className={`${searchInput} ${disabled ? "pointer-events-none" : ""}`}
           type="date"
           name={name}
           required={!disabled}

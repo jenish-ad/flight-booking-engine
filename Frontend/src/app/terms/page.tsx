@@ -1,3 +1,4 @@
+import { page, pageTitle } from "@/lib/styles";
 import type { Metadata } from "next";
 
 import Navbar from "@/components/layout/navbar";
@@ -55,13 +56,13 @@ export default function TermsPage() {
   return (
     <>
       <Navbar />
-      <main className="page grid content-start gap-10">
-        <h1 className="page-title max-w-2xl">Terms and Conditions</h1>
+      <main className={`${page} grid content-start gap-10`}>
+        <h1 className={`${pageTitle} max-w-2xl`}>Terms and Conditions</h1>
 
         <div className="grid max-w-3xl gap-8">
           {sections.map((section, index) => (
             <section key={section.title} className="grid gap-3 border-t border-line pt-6">
-              <h2 className="flex items-baseline gap-3 font-semibold">
+              <h2 className="flex items-baseline gap-3 font-sporting font-semibold text-balance">
                 <span className="font-serif text-xl text-clay">{index + 1}.</span>
                 {section.title}
               </h2>

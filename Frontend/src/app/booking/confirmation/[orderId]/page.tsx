@@ -24,10 +24,10 @@ export default async function ConfirmationPage({ params }: PageProps<"/booking/c
     <>
       <Navbar transparent />
       {/* Manrope for the heading and buttons; the ticket and summary rows use the serif face */}
-      <main className="page mx-auto grid max-w-7xl content-start gap-8 font-nav">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-8 px-[5%] py-10 font-nav sm:py-14 xl:px-0">
         {order ? (
           <>
-            <h1 className="-mt-4 font-sporting text-[26px] leading-[1.05] font-bold tracking-[-0.07em] sm:-mt-6 sm:text-[32px]">
+            <h1 className="-mt-4 font-sporting text-[26px] leading-[1.05] font-bold tracking-[-0.07em] sm:-mt-6 sm:text-[32px] text-balance">
               Ticket booked
             </h1>
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">

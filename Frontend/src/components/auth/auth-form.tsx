@@ -1,4 +1,5 @@
 "use client";
+import { btn, btnPrimary, fieldInput } from "@/lib/styles";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -47,7 +48,7 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
   return (
     <form onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
-        <h1 className="font-sporting text-4xl leading-[1.02] font-semibold tracking-[-0.03em]">{isRegister ? "Create your account" : "Sign in"}</h1>
+        <h1 className="font-sporting text-4xl leading-[1.02] font-semibold tracking-[-0.03em] text-balance">{isRegister ? "Create your account" : "Sign in"}</h1>
         <p className="text-sm text-slate">
           {isRegister ? "You need an account to hold a price, choose seats and book." : "Sign in to book flights and manage your trips."}
         </p>
@@ -56,11 +57,11 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
       {error && <Notice tone="error">{error}</Notice>}
 
       <Field label="Email">
-        <input className="field-input" type="email" name="email" autoComplete="email" required autoFocus />
+        <input className={fieldInput} type="email" name="email" autoComplete="email" required autoFocus />
       </Field>
       <Field label="Password" hint={isRegister ? `At least ${MIN_PASSWORD} characters.` : undefined}>
         <input
-          className="field-input"
+          className={fieldInput}
           type="password"
           name="password"
           autoComplete={isRegister ? "new-password" : "current-password"}
@@ -70,11 +71,11 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
       </Field>
       {isRegister && (
         <Field label="Confirm password">
-          <input className="field-input" type="password" name="confirm" autoComplete="new-password" required />
+          <input className={fieldInput} type="password" name="confirm" autoComplete="new-password" required />
         </Field>
       )}
 
-      <button type="submit" className="btn btn-primary w-full" disabled={pending}>
+      <button type="submit" className={`${btn} ${btnPrimary} w-full`} disabled={pending}>
         {pending ? (isRegister ? "Creating account…" : "Signing in…") : isRegister ? "Create account" : "Sign in"}
       </button>
 

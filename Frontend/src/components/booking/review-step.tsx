@@ -1,4 +1,5 @@
 "use client";
+import { textLink, btnBase, btn, btnPrimary, btnSecondary } from "@/lib/styles";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -75,7 +76,7 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
       <h1 className="sr-only">Review and book</h1>
 
       <section className="grid gap-3">
-        <h2 className="font-sporting text-xl">
+        <h2 className="font-sporting text-xl text-balance">
           Flight
           <span className="ml-2 font-sans text-sm font-normal text-slate">
             {offer.slices.map((slice) => calendarDate(slice.departing_at.slice(0, 10))).join(" – ")}
@@ -86,10 +87,10 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
 
       <section className="grid gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-          <h2 className="font-sporting text-xl">Travellers and seats</h2>
+          <h2 className="font-sporting text-xl text-balance">Travellers and seats</h2>
           <div className="flex gap-5">
-            <Link href={`/booking/${offerId}/passengers`} className="text-link">Edit travellers</Link>
-            {seatAvailability !== "unavailable" && <Link href={`/booking/${offerId}/seats`} className="text-link">Change seats</Link>}
+            <Link href={`/booking/${offerId}/passengers`} className={textLink}>Edit travellers</Link>
+            {seatAvailability !== "unavailable" && <Link href={`/booking/${offerId}/seats`} className={textLink}>Change seats</Link>}
           </div>
         </div>
         <ul className={`${card} divide-y divide-[#e6d6cc] px-5 sm:px-6`}>
@@ -139,13 +140,13 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
           title="The booking didn't go through"
           action={
             error.seats ? (
-              <Link href={`/booking/${offerId}/seats`} className="btn btn-secondary">Choose seats again</Link>
+              <Link href={`/booking/${offerId}/seats`} className={`${btn} ${btnSecondary}`}>Choose seats again</Link>
             ) : /traveller/i.test(error.message) ? (
-              <Link href={`/booking/${offerId}/passengers`} className="btn btn-secondary">Edit travellers</Link>
+              <Link href={`/booking/${offerId}/passengers`} className={`${btn} ${btnSecondary}`}>Edit travellers</Link>
             ) : /already been booked|no longer available/i.test(error.message) ? (
-              <Link href="/flights" className="btn btn-secondary">Search again</Link>
+              <Link href="/flights" className={`${btn} ${btnSecondary}`}>Search again</Link>
             ) : /price|offer/i.test(error.message) ? (
-              <Link href={`/booking/${offerId}`} className="btn btn-secondary">Re-check fare</Link>
+              <Link href={`/booking/${offerId}`} className={`${btn} ${btnSecondary}`}>Re-check fare</Link>
             ) : undefined
           }
         >
@@ -154,7 +155,7 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
       )}
 
       <section className="grid gap-3">
-        <h2 className="font-sporting text-xl">Total to pay</h2>
+        <h2 className="font-sporting text-xl text-balance">Total to pay</h2>
         <div className={`${card} grid gap-4 px-5 py-5 sm:px-6`}>
           <div className="flex items-baseline justify-between gap-4 border-b border-[#e6d6cc] pb-4">
             <span className="text-[14px] text-[#6f625a]">
@@ -165,13 +166,13 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
           <label className="flex cursor-pointer items-start gap-3 text-[14px]">
             <input
               type="checkbox"
-              className="mt-0.5 grid size-4.5 shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[#d9c6ba] bg-white transition-colors before:hidden before:h-2 before:w-1 before:translate-y-[-1px] before:rotate-45 before:border-r-2 before:border-b-2 before:border-cream checked:border-brown checked:bg-brown checked:before:block hover:border-brown/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
+              className="mt-0.5 grid size-4.5 shrink-0 cursor-pointer appearance-none place-content-center rounded-[4px] border border-[#d9c6ba] bg-white transition-colors before:hidden before:h-2 before:w-1 before:-translate-y-px before:rotate-45 before:border-r-2 before:border-b-2 before:border-cream checked:border-brown checked:bg-brown checked:before:block hover:border-brown/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
               checked={agreed}
               onChange={(event) => setAgreed(event.target.checked)}
             />
             <span>The traveller names match their passports or IDs, and I accept the airline&apos;s fare rules.</span>
           </label>
-          <button type="button" className="btn btn-primary w-full rounded-md sm:w-auto sm:justify-self-end" disabled={!agreed || booking} onClick={book}>
+          <button type="button" className={`${btnBase} ${btnPrimary} w-full rounded-md px-5 py-3 sm:w-auto sm:justify-self-end`} disabled={!agreed || booking} onClick={book}>
             {booking ? "Booking with the airline…" : `Book for ${formatMoney(total, offer.total_currency)}`}
           </button>
         </div>
@@ -188,7 +189,7 @@ export default function ReviewStep({ offerId }: { offerId: string }) {
         ready.seatsReviewed ? (
           <Review draft={ready} offerId={offerId} />
         ) : (
-          <Notice tone="warning" title="Choose seats or skip them first" action={<Link href={`/booking/${offerId}/seats`} className="btn btn-secondary">Go to seats</Link>} />
+          <Notice tone="warning" title="Choose seats or skip them first" action={<Link href={`/booking/${offerId}/seats`} className={`${btn} ${btnSecondary}`}>Go to seats</Link>} />
         )
       }
     </StepGate>

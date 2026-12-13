@@ -3,7 +3,7 @@ import Image from "next/image";
 import heroSky from "../../../public/images/hero-wing.png";
 
 // Phones and tablets: sized so the longest line ("Every route") nearly fills the width.
-const headline = "font-sporting text-[min(11.5vw,5.75rem)] lg:text-[clamp(3rem,6.65vw,8rem)] leading-[0.9] font-bold tracking-[-0.025em]";
+const headline = "font-sporting text-[min(11.5vw,5.75rem)] lg:text-[clamp(3rem,6.65vw,8rem)] leading-[0.9] font-bold tracking-tight";
 
 export default function Hero() {
   return (
@@ -22,7 +22,7 @@ export default function Hero() {
       {/* Washes the clouds and wing out toward white so the lower type reads clean */}
       <div className="absolute inset-0 -z-1 bg-[linear-gradient(180deg,#fbf6f000_38%,#fbf6f08c_62%,#fbf6f0d9_85%,#fbf6f0f2_100%)]" aria-hidden="true" />
 
-      <h1 data-motion="heading" className={`${headline} lg:absolute lg:top-[24.5%] lg:left-[4.2%]`}>
+      <h1 data-motion="heading" className={`${headline} text-balance lg:absolute lg:top-[24.5%] lg:left-[4.2%]`}>
         Every route
         <br />
         starts here
@@ -47,7 +47,7 @@ export default function Hero() {
       </p>
 
       <div data-motion="subtitle" className="relative z-1 mt-10 max-w-108 lg:absolute lg:bottom-[6.5%] lg:left-[4.4%] lg:mt-0">
-        <h2 className="mb-6 font-sporting text-[26px] leading-[1.12] font-bold tracking-[-0.01em] lg:text-[28px]">
+        <h2 className="mb-6 font-sporting text-[26px] leading-[1.12] font-bold tracking-[-0.01em] lg:text-[28px] text-balance">
           From search
           <br />
           to seat

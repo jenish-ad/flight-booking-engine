@@ -1,3 +1,4 @@
+import { btn, btnSecondary } from "@/lib/styles";
 import Link from "next/link";
 
 export default function Pagination({
@@ -25,7 +26,7 @@ export default function Pagination({
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-4 text-sm">
       {page > 1 ? (
-        <Link href={href(page - 1)} className="btn btn-secondary">Previous</Link>
+        <Link href={href(page - 1)} className={`${btn} ${btnSecondary}`}>Previous</Link>
       ) : (
         <span />
       )}
@@ -33,7 +34,7 @@ export default function Pagination({
         Page {page} of {pages}
       </span>
       {page < pages ? (
-        <Link href={href(page + 1)} className="btn btn-secondary">Next</Link>
+        <Link href={href(page + 1)} className={`${btn} ${btnSecondary}`}>Next</Link>
       ) : (
         <span />
       )}

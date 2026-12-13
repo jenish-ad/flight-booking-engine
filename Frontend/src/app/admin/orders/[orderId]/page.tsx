@@ -1,3 +1,4 @@
+import { textLink, panel } from "@/lib/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,13 +27,13 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
 
   return (
     <>
-      <Link href="/admin/orders" className="text-link">All orders</Link>
+      <Link href="/admin/orders" className={textLink}>All orders</Link>
       <div className="flex flex-wrap items-center gap-4">
-        <h1 className="page-title tracking-[0.04em]">{summary.booking_reference}</h1>
+        <h1 className="font-sporting text-[30px] leading-[1.02] font-bold tracking-[0.04em] text-balance sm:text-[40px]">{summary.booking_reference}</h1>
         <StatusBadge status={summary.status} />
       </div>
 
-      <dl className="panel grid gap-5 p-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <dl className={`${panel} grid gap-5 p-6 text-sm sm:grid-cols-2 lg:grid-cols-3`}>
         {[
           ["Customer", summary.user_email ?? "Deleted user"],
           ["Order id", summary.id],
