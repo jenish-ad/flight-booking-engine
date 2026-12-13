@@ -1,3 +1,4 @@
+import { textLink } from "@/lib/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -46,6 +47,9 @@ export default async function ConfirmationPage({ params }: PageProps<"/booking/c
                   className="inline-flex h-12 items-center justify-center rounded-md border border-brown/70 bg-[#fcf8f5]/60 px-8 text-[15px] font-semibold text-ink backdrop-blur-sm transition-colors hover:bg-[#fcf8f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown motion-reduce:transition-none"
                 >
                   Book another flight
+                </Link>
+                <Link href={`/tickets/processing/${order.id}`} className={`${textLink} justify-self-center py-2`}>
+                  Check ticket status
                 </Link>
               </div>
             </div>
