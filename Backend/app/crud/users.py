@@ -1,7 +1,9 @@
+import uuid
 from datetime import datetime
 
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 
+from app.models.orders import Order
 from app.models.users import UserInDB
 from app.utils.security import hash_password, hash_reset_token, verify_password
 
@@ -51,3 +53,32 @@ def update_password(session: Session, user: UserInDB, new_password: str) -> None
     user.reset_token_expires = None
     session.add(user)
     session.commit()
+
+
+def list_users(
+    session: Session, query: str | None, limit: int, offset: int
+) -> tuple[list[UserInDB], int]:
+    """One page of users sorted by email, optionally only emails containing query."""
+    statement = select(UserInDB)
+    if query:
+        # autoescape: a "%" or "_" typed in the search box is matched literally.
+        statement = statement.where(UserInDB.email.icontains(query, autoescape=True))
+    total = session.exec(select(func.count()).select_from(statement.subquery())).one()
+    users = session.exec(
+        statement.order_by(UserInDB.email).offset(offset).limit(limit)
+    ).all()
+    return list(users), total
+
+
+def count_orders(session: Session, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    """Orders per user in one grouped query; users with none are left out."""
+    rows = session.exec(
+        select(Order.user_id, func.count())
+        .where(Order.user_id.in_(user_ids))
+        .group_by(Order.user_id)
+    ).all()
+    return dict(rows)
+
+
+def count_users(session: Session) -> int:
+    return session.exec(select(func.count()).select_from(UserInDB)).one()
