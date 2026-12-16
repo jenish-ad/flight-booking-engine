@@ -1,4 +1,4 @@
-"""Account admin from the terminal. Run from Backend/:
+"""Account admin from the terminal. Run from server/:
 
     uv run python manage.py --help
     uv run python manage.py create-superuser

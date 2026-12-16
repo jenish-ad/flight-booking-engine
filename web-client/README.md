@@ -1,4 +1,4 @@
-# Voyage frontend
+# Voyage web
 
 Flight search interface built with Next.js, React, TypeScript, and Tailwind CSS.
 

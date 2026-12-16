@@ -20,7 +20,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Same source as the app: environment first, then Backend/.env.
+# Same source as the app: environment first, then server/.env.
 load_dotenv(ENV_FILE)
 database_url = os.getenv("DATABASE_URL")
 if not database_url:
