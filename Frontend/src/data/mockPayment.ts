@@ -1,6 +1,10 @@
-// MOCK DATA: no backend until payments/tickets/admin are implemented
+// MOCK DATA: card and cash have no backend yet; eSewa and Khalti are real
+// (POST /payments/esewa, POST /payments/khalti).
 
-export type PaymentMethod = "card" | "cash";
+export type PaymentMethod = "card" | "esewa" | "khalti" | "cash";
+
+// Wallets that take a real payment first, in NPR, before the flight is booked.
+export const walletNames: Partial<Record<PaymentMethod, string>> = { esewa: "eSewa", khalti: "Khalti" };
 
 export interface PaymentOption {
   value: PaymentMethod;
@@ -10,6 +14,8 @@ export interface PaymentOption {
 
 export const paymentOptions: PaymentOption[] = [
   { value: "card", label: "Card", description: "Pay now with a debit or credit card." },
+  { value: "esewa", label: "eSewa", description: "Pay now in rupees from your eSewa wallet." },
+  { value: "khalti", label: "Khalti", description: "Pay now in rupees from your Khalti wallet." },
   { value: "cash", label: "Cash", description: "Hold the booking and pay at a Voyage office." },
 ];
 

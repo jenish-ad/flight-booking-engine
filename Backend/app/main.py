@@ -4,7 +4,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import flights, offers, orders, places, users
+from app.api.routes import flights, offers, orders, payments, places, users
 from app.core.config import get_cors_origins, get_settings
 from app.services.cache import RedisCache
 from app.utils.log_manager import get_app_logger
@@ -41,6 +41,7 @@ app.include_router(places.router)
 app.include_router(flights.router)
 app.include_router(offers.router)
 app.include_router(orders.router)
+app.include_router(payments.router)
 
 
 @app.get("/", tags=["health"])

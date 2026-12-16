@@ -7,13 +7,22 @@ from fastapi.testclient import TestClient
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
-from app.api.deps import get_cache, get_current_user, get_duffel_service
-from app.api.routes import flights, offers, orders, places
+from app.api.deps import (
+    get_cache,
+    get_current_user,
+    get_duffel_service,
+    get_esewa_service,
+    get_khalti_service,
+)
+from app.api.routes import flights, offers, orders, payments, places
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.models.orders import Order  # noqa: F401  (registers the table)
+from app.models.payments import Payment  # noqa: F401  (registers the table)
 from app.models.users import UserInDB
 from app.services.duffel import DuffelService
+from app.services.esewa import EsewaService
+from app.services.khalti import KhaltiService
 
 USER_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
 
@@ -89,7 +98,7 @@ def client_factory(monkeypatch, engine, fake_cache):
         get_settings.cache_clear()
         settings = get_settings()
         app = FastAPI()
-        for module in (flights, offers, orders, places):
+        for module in (flights, offers, orders, payments, places):
             app.include_router(module.router)
 
         async def service():
@@ -98,11 +107,26 @@ def client_factory(monkeypatch, engine, fake_cache):
             ) as client:
                 yield DuffelService(settings, client)
 
+        # Duffel, eSewa and Khalti share the handler: tell them apart by request.url.host.
+        async def esewa_service():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler)
+            ) as client:
+                yield EsewaService(settings, client)
+
+        async def khalti_service():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler)
+            ) as client:
+                yield KhaltiService(get_settings(), client)
+
         def session():
             with Session(engine) as session:
                 yield session
 
         app.dependency_overrides[get_duffel_service] = service
+        app.dependency_overrides[get_esewa_service] = esewa_service
+        app.dependency_overrides[get_khalti_service] = khalti_service
         app.dependency_overrides[get_session] = session
         app.dependency_overrides[get_cache] = lambda: fake_cache
         if authenticated:

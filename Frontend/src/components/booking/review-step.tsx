@@ -7,12 +7,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { FlightCard } from "@/components/flights/offer-card";
 import Notice from "@/components/ui/notice";
-import type { PaymentMethod } from "@/data/mockPayment";
+import { walletNames, type PaymentMethod } from "@/data/mockPayment";
 import { api, ApiError, loginUrl } from "@/lib/api/client";
 import { clearDraft, seatsTotal, selectedSeatList, useBookingDraft, type BookingDraft } from "@/lib/booking/draft";
 import { useSeatAvailability } from "@/lib/booking/seat-maps";
 import { addMoney, airportCode, calendarDate, formatMoney, travellersLabel } from "@/lib/format";
-import type { CreateOrderRequest, OrderResponse } from "@/lib/types";
+import { submitEsewaForm } from "@/lib/payments/esewa";
+import type { CreateOrderRequest, EsewaPaymentForm, KhaltiPaymentStart, OrderResponse } from "@/lib/types";
 
 import PaymentMethodSelector from "./payment-method";
 import { passengerLabels } from "./seat-step";
@@ -26,7 +27,7 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
   const [error, setError] = useState<{ message: string; seats: boolean } | null>(null);
   const [booking, setBooking] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  // UI only for now (mock): not part of the order request.
+  // Card and cash are mock and book straight away; eSewa and Khalti take payment first.
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const booked = useRef(false);
 
@@ -58,6 +59,21 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
       services: seats.map((seat) => seat.serviceId),
     };
     try {
+      if (paymentMethod === "esewa") {
+        // The server prices the booking and signs the form; the flight is booked
+        // when eSewa sends the customer back to /booking/esewa/success. The draft
+        // is kept so a cancelled payment can come back to this page.
+        const form = await api<EsewaPaymentForm>("/payments/esewa", { method: "POST", json: order });
+        submitEsewaForm(form);
+        return;
+      }
+      if (paymentMethod === "khalti") {
+        // Khalti returns the customer to /booking/khalti/return?pidx=..., which
+        // confirms the payment with Khalti and books the flight.
+        const started = await api<KhaltiPaymentStart>("/payments/khalti", { method: "POST", json: order });
+        window.location.assign(started.payment_url);
+        return;
+      }
       const created = await api<OrderResponse>("/orders", { method: "POST", json: order });
       // Leave first and clear the draft once this page has closed (see the
       // effect below). Clearing now would re-render this page with no fare and
@@ -178,7 +194,13 @@ function Review({ draft, offerId }: { draft: BookingDraft; offerId: string }) {
             <span>The traveller names match their passports or IDs, and I accept the airline&apos;s fare rules.</span>
           </label>
           <button type="button" className={`${btnBase} ${btnPrimary} w-full rounded-md px-5 py-3 sm:w-auto sm:justify-self-end`} disabled={!agreed || booking} onClick={book}>
-            {booking ? "Booking with the airline…" : `Book for ${formatMoney(total, offer.total_currency)}`}
+            {walletNames[paymentMethod]
+              ? booking
+                ? `Opening ${walletNames[paymentMethod]}…`
+                : `Continue to ${walletNames[paymentMethod]}`
+              : booking
+                ? "Booking with the airline…"
+                : `Book for ${formatMoney(total, offer.total_currency)}`}
           </button>
         </div>
       </section>

@@ -1,9 +1,10 @@
 import os
+from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, EmailStr, HttpUrl, SecretStr
+from pydantic import BaseModel, EmailStr, HttpUrl, SecretStr, field_validator
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
@@ -32,6 +33,43 @@ class Settings(BaseModel):
     redis_host: str
     redis_port: int
 
+    # eSewa ePay v2. Defaults are eSewa's public sandbox (UAT) values;
+    # production needs the merchant code and secret from eSewa.
+    esewa_product_code: str = "EPAYTEST"
+    esewa_secret_key: SecretStr = SecretStr("8gBm/:&EnhH.1/q")
+    esewa_form_url: HttpUrl = HttpUrl(
+        "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+    )
+    esewa_status_url: HttpUrl = HttpUrl(
+        "https://rc.esewa.com.np/api/epay/transaction/status/"
+    )
+    # Khalti ePayment (KPG-2). The secret key comes from test-admin.khalti.com
+    # (sandbox) or admin.khalti.com (live); Khalti is off until it is set.
+    khalti_secret_key: SecretStr = SecretStr("")
+    khalti_base_url: HttpUrl = HttpUrl("https://dev.khalti.com/api/v2/")
+
+    # eSewa and Khalti only take NPR: rupees per unit of each fare currency.
+    # Fares in a currency missing here can't be paid with either.
+    npr_rates: dict[str, Decimal] = {}
+
+    @field_validator("npr_rates", mode="before")
+    @classmethod
+    def parse_npr_rates(cls, value: object) -> object:
+        """Read "USD=137.5,EUR=150" into {"USD": Decimal("137.5"), ...}."""
+        if not isinstance(value, str):
+            return value
+        rates: dict[str, Decimal] = {"NPR": Decimal(1)}
+        for pair in filter(None, (part.strip() for part in value.split(","))):
+            code, _, rate = pair.partition("=")
+            try:
+                parsed = Decimal(rate.strip())
+            except InvalidOperation:
+                raise ValueError(f"Invalid NPR_RATES entry: {pair!r}") from None
+            if not parsed.is_finite() or parsed <= 0:
+                raise ValueError(f"Invalid NPR_RATES entry: {pair!r}")
+            rates[code.strip().upper()] = parsed
+        return rates
+
     @property
     def duffel_live_token(self) -> bool:
         token = self.duffel_access_token.get_secret_value().strip()
@@ -58,6 +96,17 @@ def get_settings() -> Settings:
         frontend_url=os.getenv("FRONTEND_URL", "http://localhost:3000"),
         redis_host=os.getenv("REDIS_HOST", "localhost"),
         redis_port=os.getenv("REDIS_PORT", "6379"),
+        esewa_product_code=os.getenv("ESEWA_PRODUCT_CODE", "EPAYTEST"),
+        esewa_secret_key=os.getenv("ESEWA_SECRET_KEY", "8gBm/:&EnhH.1/q"),
+        esewa_form_url=os.getenv(
+            "ESEWA_FORM_URL", "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+        ),
+        esewa_status_url=os.getenv(
+            "ESEWA_STATUS_URL", "https://rc.esewa.com.np/api/epay/transaction/status/"
+        ),
+        khalti_secret_key=os.getenv("KHALTI_SECRET_KEY", ""),
+        khalti_base_url=os.getenv("KHALTI_BASE_URL", "https://dev.khalti.com/api/v2/"),
+        npr_rates=os.getenv("NPR_RATES", ""),
     )
 
 

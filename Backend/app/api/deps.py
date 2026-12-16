@@ -13,6 +13,8 @@ from app.models.users import UserInDB
 from app.schemas.auth import TokenPayload
 from app.services.cache import RedisCache
 from app.services.duffel import DuffelService
+from app.services.esewa import EsewaService
+from app.services.khalti import KhaltiService
 from app.utils.security import oauth2_scheme
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -54,6 +56,20 @@ def get_duffel_service(request: Request, settings: SettingsDep) -> DuffelService
 
 
 DuffelServiceDep = Annotated[DuffelService, Depends(get_duffel_service)]
+
+
+def get_esewa_service(request: Request, settings: SettingsDep) -> EsewaService:
+    return EsewaService(settings, request.app.state.http_client)
+
+
+EsewaServiceDep = Annotated[EsewaService, Depends(get_esewa_service)]
+
+
+def get_khalti_service(request: Request, settings: SettingsDep) -> KhaltiService:
+    return KhaltiService(settings, request.app.state.http_client)
+
+
+KhaltiServiceDep = Annotated[KhaltiService, Depends(get_khalti_service)]
 
 
 def get_cache(request: Request) -> RedisCache:

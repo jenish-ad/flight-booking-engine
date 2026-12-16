@@ -6,7 +6,7 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlmodel import create_engine
 
-from app.models import orders, users  # noqa: F401  (registers the tables)
+from app.models import orders, payments, users  # noqa: F401  (registers the tables)
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 

@@ -170,6 +170,26 @@ export interface CreateOrderRequest {
   services: string[];
 }
 
+// POST /payments/esewa: signed fields the browser posts to eSewa as a form.
+export interface EsewaPaymentForm {
+  action_url: string;
+  fields: Record<string, string>;
+  transaction_uuid: string;
+}
+
+// POST /payments/khalti: send the browser to payment_url.
+export interface KhaltiPaymentStart {
+  payment_url: string;
+  transaction_uuid: string;
+}
+
+// What eSewa's verify/cancel and Khalti's verify answer.
+export interface PaymentResult {
+  status: "pending" | "processing" | "complete" | "failed" | "booking_failed";
+  offer_id: string;
+  order_id: string | null;
+}
+
 export interface OrderResponse {
   id: string;
   booking_reference: string;

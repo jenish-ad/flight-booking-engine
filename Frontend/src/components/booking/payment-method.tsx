@@ -1,9 +1,8 @@
-// MOCK DATA: no backend until payments/tickets/admin are implemented
-// The choice is not sent with the order: bookings are still paid from the
-// Duffel test balance on the server.
+// Card and cash are still mock (booked straight from the Duffel test balance);
+// eSewa and Khalti take a real payment first. See review-step.tsx.
 "use client";
 
-import { cashInstructions, paymentOptions, type PaymentMethod } from "@/data/mockPayment";
+import { cashInstructions, paymentOptions, walletNames, type PaymentMethod } from "@/data/mockPayment";
 
 export default function PaymentMethodSelector({
   value,
@@ -38,6 +37,13 @@ export default function PaymentMethodSelector({
           </label>
         ))}
       </div>
+
+      {walletNames[value] && (
+        <p className="text-[13px] text-[#6f625a]">
+          You&apos;ll pay on {walletNames[value]}&apos;s site in Nepali rupees, converted from the fare at today&apos;s rate.
+          We book the flight as soon as {walletNames[value]} confirms the payment.
+        </p>
+      )}
 
       {value === "cash" && (
         <div className="grid gap-2 rounded-md border border-[#e5cf9f] bg-warn-soft px-4 py-3.5 text-[13px] text-[#6b4a12]">
