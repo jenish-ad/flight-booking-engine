@@ -8,6 +8,8 @@ from sqlmodel import Session
 
 from app.core.config import Settings, get_settings
 from app.core.db import get_session
+from app.core.roles import ADMIN_PERMISSION
+from app.crud.permissions import user_has_permissions
 from app.crud.users import get_user_by_email
 from app.models.users import UserInDB
 from app.schemas.auth import TokenPayload
@@ -15,7 +17,10 @@ from app.services.cache import RedisCache
 from app.services.duffel import DuffelService
 from app.services.esewa import EsewaService
 from app.services.khalti import KhaltiService
+from app.utils.log_manager import get_app_logger
 from app.utils.security import oauth2_scheme
+
+logger = get_app_logger(__name__)
 
 SessionDep = Annotated[Session, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -43,12 +48,36 @@ def get_current_user(
         raise credentials_exception from None
 
     user = get_user_by_email(session, token_data.sub)
-    if user is None:
+    # A deactivated account's token stops working at once, not when it expires.
+    if user is None or not user.is_active:
         raise credentials_exception
     return user
 
 
 CurrentUser = Annotated[UserInDB, Depends(get_current_user)]
+
+
+def require_permissions(*codenames: str):
+    """Dependency that lets the request through only if the user holds every codename.
+
+    Use it as a parameter type to get the user back:
+        admin: Annotated[UserInDB, Depends(require_permissions(Perm.VIEW_USERS))]
+    """
+
+    def check(user: CurrentUser, session: SessionDep) -> UserInDB:
+        if not user_has_permissions(session, user, codenames):
+            logger.warning("user_id=%s lacks %s", user.id, ", ".join(codenames))
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have permission to do this.",
+            )
+        return user
+
+    return check
+
+
+# Anyone who can open the admin dashboard. Routes that need more ask for it too.
+AdminUser = Annotated[UserInDB, Depends(require_permissions(ADMIN_PERMISSION))]
 
 
 def get_duffel_service(request: Request, settings: SettingsDep) -> DuffelService:

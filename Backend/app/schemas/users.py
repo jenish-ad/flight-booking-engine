@@ -15,6 +15,10 @@ class UserRead(BaseModel):
     email: EmailStr
 
 
+class CurrentUserRead(UserRead):
+    is_admin: bool = Field(description="Can open the admin dashboard")
+
+
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
 

@@ -4,6 +4,8 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.deps import CurrentUser, SessionDep, SettingsDep
+from app.core.roles import ADMIN_PERMISSION
+from app.crud.permissions import user_has_permissions
 from app.crud.users import (
     authenticate_user,
     create_user,
@@ -15,6 +17,7 @@ from app.crud.users import (
 from app.schemas.auth import Token
 from app.schemas.users import (
     ChangePasswordRequest,
+    CurrentUserRead,
     ForgotPasswordRequest,
     Message,
     ResetPasswordRequest,
@@ -76,15 +79,26 @@ def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
         )
+    # Checked after the password, so this doesn't reveal which emails exist.
+    if not user.is_active:
+        logger.warning("Sign-in refused for deactivated user_id=%s", user.id)
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account has been deactivated.",
+        )
 
     access_token = create_access_token(data={"sub": user.email}, settings=settings)
     return Token(access_token=access_token)
 
 
-@router.get("/users/me", response_model=UserRead)
-def read_current_user(current_user: CurrentUser):
-    """The signed-in user's account (id and email)."""
-    return current_user
+@router.get("/users/me", response_model=CurrentUserRead)
+def read_current_user(current_user: CurrentUser, session: SessionDep):
+    """The signed-in user's account, and whether to show them the admin area."""
+    return CurrentUserRead(
+        id=current_user.id,
+        email=current_user.email,
+        is_admin=user_has_permissions(session, current_user, [ADMIN_PERMISSION]),
+    )
 
 
 @router.post("/change-password", response_model=Message)

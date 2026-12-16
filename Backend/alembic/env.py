@@ -9,7 +9,12 @@ from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
 from app.core.config import ENV_FILE
-from app.models import orders, payments, users  # noqa: F401  (registers the tables)
+from app.models import (  # noqa: F401  (registers the tables)
+    orders,
+    payments,
+    permissions,
+    users,
+)
 
 config = context.config
 if config.config_file_name is not None:
