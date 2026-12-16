@@ -22,6 +22,7 @@ dependencies = [
     "python-dotenv>=1.2.3",
     "redis>=8.1.0",
     "sqlmodel>=0.0.42",
+    "typer>=0.27.2",
 ]
 
 [tool.fastapi]
